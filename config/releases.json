@@ -1,0 +1,73 @@
+{
+  "siteUrl": "https://jpa123qaq.github.io/ooo-site/",
+  "github": {
+    "url": "https://github.com/jpa123QAQ/oOo",
+    "publicSource": false,
+    "privateDownloads": true
+  },
+  "feedbackUrl": "https://github.com/jpa123QAQ/ooo-site/issues",
+  "localArtifactDirectory": "..",
+  "releases": [
+    {
+      "version": "0.9.0-rc.25",
+      "date": "2026-12-05",
+      "channel": "candidate",
+      "tag": "v0.9.0-rc.25",
+      "artifacts": {
+        "windows-x64": {
+          "name": "oOo-0.9.0-rc.25-Setup.exe",
+          "bytes": 367655424,
+          "sha256": "effa624967af5a75aa92c0405e084aedb5982e72b9ef4bce9e90313399921f4a",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/untagged-e7959277125f358dda58/oOo-0.9.0-rc.25-Setup.exe"
+        },
+        "source": {
+          "name": "oOo-0.9.0-rc.25-source.zip",
+          "bytes": 60124691,
+          "sha256": "70313c3d22364aca13ecbe7dad6f7e07e103a9c339a5b5dc45e5c8c4f48291f3",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/untagged-e7959277125f358dda58/oOo-0.9.0-rc.25-source.zip"
+        }
+      },
+      "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.25",
+      "published": true
+    },
+    {
+      "version": "0.9.0-rc.24",
+      "date": null,
+      "channel": "candidate",
+      "tag": "v0.9.0-rc.24",
+      "artifacts": {
+        "windows-x64": {
+          "name": "oOo-0.9.0-rc.24-Setup.exe",
+          "bytes": 342897152,
+          "sha256": "648d64c4adc544ef9df88ce391ecaa1807f5bde1c09c450d337d4d66777ed3c4",
+          "url": null
+        }
+      }
+    },
+    {
+      "version": "0.9.0-rc.23",
+      "date": null,
+      "channel": "candidate",
+      "tag": "v0.9.0-rc.23",
+      "artifacts": {}
+    },
+    {
+      "version": "0.9.0-rc.15",
+      "date": "2026-11-24",
+      "channel": "candidate",
+      "tag": "v0.9.0-rc.15",
+      "published": true,
+      "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.15",
+      "artifacts": {}
+    },
+    {
+      "version": "0.9.0-rc.14",
+      "date": "2026-11-23",
+      "channel": "candidate",
+      "tag": "v0.9.0-rc.14",
+      "published": true,
+      "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.14",
+      "artifacts": {}
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jpa123qaq.github.io/ooo-site/sitemap.xml
