@@ -28,6 +28,9 @@ test('remote mode rejects an incomplete release and unsafe URLs', () => {
   const wrong = structuredClone(sample)
   wrong.releases[0].artifacts['windows-x64'].sha256 = 'invalid'
   assert.throws(()=>validateConfig(wrong),/SHA-256/u)
+  const draft = {...structuredClone(sample),siteUrl:'https://example.test/site/'}
+  draft.releases[0].artifacts.source.url = 'https://github.com/example/oOo/releases/download/untagged-example/source.zip'
+  assert.throws(()=>validateConfig(draft,true),/Draft download URL/u)
 })
 
 test('remote mode uses the verified file URLs and full social metadata', () => {

@@ -18,13 +18,13 @@
           "name": "oOo-0.9.0-rc.25-Setup.exe",
           "bytes": 367655424,
           "sha256": "effa624967af5a75aa92c0405e084aedb5982e72b9ef4bce9e90313399921f4a",
-          "url": "https://github.com/jpa123QAQ/oOo/releases/download/untagged-e7959277125f358dda58/oOo-0.9.0-rc.25-Setup.exe"
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.25/oOo-0.9.0-rc.25-Setup.exe"
         },
         "source": {
           "name": "oOo-0.9.0-rc.25-source.zip",
           "bytes": 60124691,
           "sha256": "70313c3d22364aca13ecbe7dad6f7e07e103a9c339a5b5dc45e5c8c4f48291f3",
-          "url": "https://github.com/jpa123QAQ/oOo/releases/download/untagged-e7959277125f358dda58/oOo-0.9.0-rc.25-source.zip"
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.25/oOo-0.9.0-rc.25-source.zip"
         }
       },
       "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.25",

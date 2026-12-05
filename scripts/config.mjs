@@ -31,6 +31,7 @@ export function validateConfig(config, remote = false) {
     for (const artifact of Object.values(release.artifacts)) {
       if (!filePattern.test(artifact.name) || !Number.isSafeInteger(artifact.bytes) || artifact.bytes <= 0 || !hashPattern.test(artifact.sha256)) throw new Error(`Invalid filename, size, or SHA-256 in ${release.version}`)
       artifact.url = checkUrl(artifact.url, 'artifact.url')
+      if (remote && artifact.url?.includes('/releases/download/untagged-')) throw new Error(`Draft download URL for ${artifact.name}`)
       artifact.local = !remote && artifact.localFile !== false
     }
   }
