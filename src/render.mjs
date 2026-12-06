@@ -4,22 +4,19 @@ import { guides } from './guide.mjs'
 import { v21 } from './v21.mjs'
 import { icon } from './icons.mjs'
 import { escapeHtml as e, fileFor, heading, hrefForAsset, jsonForScript, link, publicPath, rings } from './markup.mjs'
-import { hero, features, demo, download, privacy, faq, galleryDialog } from './home.mjs'
+import { brand, hero, showcase } from './brand.mjs'
+import { features, demo, download, privacy, faq, galleryDialog } from './home.mjs'
 import { changelog, userGuide, legal } from './articles.mjs'
 
 export { escapeHtml, fileFor, publicPath } from './markup.mjs'
-
-function brand() {
-  return `<span class="brand">${rings()}<span>oOo</span></span>`
-}
 
 function nav({ lang, t, v, other, home, sameRoute, config, route }) {
   const items = { home, features:home+'#features', download:home+'#download', changelog:sameRoute('changelog'), guide:sameRoute('guide') }
   const entries = Object.entries(items).map(([key,url]) => `<a href="${url}"${key === route ? ' aria-current="page"' : ''}>${e(t.nav[key])}</a>`).join('')
   const navLinks = entries + (config.github?.publicSource ? link(config.github.url,'GitHub','nav-github','') : '')
   const otherCode = locales[lang === 'zh' ? 'en' : 'zh'].code
-  return `<header class="nav-frame"><details class="nav-menu"><summary class="nav-toggle" aria-label="${e(t.menu)}">${icon('menu')}</summary>
-    <div class="nav-panel"><div class="nav-brand">${brand()}</div>
+  return `<header class="shell nav-frame"><a class="site-brand" href="${home}" aria-label="oOo · ${e(t.nav.home)}">${brand()}</a><details class="nav-menu"><summary class="nav-toggle" aria-label="${e(t.menu)}">${icon('menu')}</summary>
+    <div class="nav-panel">
       <nav class="nav-links" aria-label="${e(t.menu)}">${navLinks}</nav>
       <div class="nav-actions"><a class="locale-link" href="${other}" data-lang-link lang="${otherCode}" hreflang="${otherCode}">${e(t.language)}${icon('arrow-right')}</a>
         <label class="theme-select" title="${e(v.navThemeTitle)}"><span>${e(t.theme.label)}</span><select data-theme-control><option value="system">${e(t.theme.system)}</option><option value="light">${e(t.theme.light)}</option><option value="dark">${e(t.theme.dark)}</option></select></label>
@@ -66,18 +63,20 @@ export function render(config, lang, route) {
   const restricted = Boolean(installer && !artifact.local && artifact.access === 'repository')
   const params = { config, lang, route, t, v, root, other, sameRoute, home, latest, installer, restricted }
   const bodies = {
-    home: () => [hero,features,demo,download,privacy,changelog,faq].map(section => section(params)).join(''),
+    home: () => hero(params) + showcase(params) + `<div id="features">${demo(params)}${features(params)}</div>` + [privacy,download,changelog,faq].map(section => section(params)).join(''),
     guide: () => userGuide(params), changelog: () => changelog(params,true),
     privacy: () => legal(params), terms: () => legal(params), notFound: () => notFound(params)
   }
   const hasGallery = route === 'home' || route === 'guide'
-  const clientLabels = ['activity','allChats','copiedCommand','demoImage','empty','galleryIndex','guideNoResults','match','matchCount','missing','noNative','otherStatus','platformAvailable','previewCta','privateFailure','remoteAttempt','reportWindows','selectCommand','stableCta','unknownWindows']
+  const clientLabels = ['activity','allChats','copiedCommand','demoError','demoImage','empty','galleryIndex','guideNoResults','match','matchCount','missing','noNative','otherStatus','platformAvailable','previewCta','privateFailure','remoteAttempt','reportWindows','sampleQuery','selectCommand','stableCta','unknownWindows']
   const client = {
     lang, v:Object.fromEntries(clientLabels.map(key => [key,v[key]])), actions:t.actions, preview:t.preview, channel:latest.channel, hasInstaller:Boolean(installer),
     supported:platforms.filter(platform => hrefForAsset(latest.artifacts[platform.id],root)).map(platform => platform.id),
     images:hasGallery ? Object.fromEntries(Object.entries(images).map(([key, {variants}]) => [key,root+variants.at(-1).asset])) : {}
   }
+  const gallery = hasGallery ? galleryDialog(params,client.images[route === 'guide' ? 'installer' : 'chat']) : ''
+  const fontPreload = route === 'home' ? `<link rel="preload" as="font" type="font/woff2" href="${root}assets/inter.woff2" crossorigin>` : ''
   return `<!doctype html>
-<html lang="${t.code}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#F7F9FC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#08090D" media="(prefers-color-scheme: dark)">${meta(params)}<link rel="icon" href="${root}assets/favicon.ico" sizes="any"><script>try{document.documentElement.dataset.theme=localStorage.getItem('ooo-site-appearance')||'system'}catch{}</script><link rel="stylesheet" href="${root}styles.css"><script defer src="${root}theme.js"></script>${route === 'home' ? `<script defer src="${root}platform.js"></script><script defer src="${root}demo.js"></script>` : ''}<script defer src="${root}site.js"></script></head>
-<body><a class="skip" href="#main">${e(t.skip)}</a>${nav(params)}<main id="main" tabindex="-1">${bodies[route]()}</main>${footer(params)}${hasGallery ? galleryDialog(params) : ''}<script type="application/json" id="site-data">${jsonForScript(client)}</script></body></html>`
+<html lang="${t.code}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#F5F6F8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#090B10" media="(prefers-color-scheme: dark)">${meta(params)}${fontPreload}<link rel="icon" href="${root}assets/favicon.ico" sizes="any"><script>try{document.documentElement.dataset.theme=localStorage.getItem('ooo-site-appearance')||'system'}catch{}</script><link rel="stylesheet" href="${root}styles.css"><script defer src="${root}theme.js"></script>${route === 'home' ? `<script defer src="${root}platform.js"></script><script defer src="${root}demo.js"></script>` : ''}<script defer src="${root}site.js"></script></head>
+<body><a class="skip" href="#main">${e(t.skip)}</a>${nav(params)}<main id="main" tabindex="-1">${bodies[route]()}</main>${footer(params)}${gallery}<script type="application/json" id="site-data">${jsonForScript(client)}</script></body></html>`
 }

@@ -12,6 +12,16 @@
   }
 
   function installNavigation() {
+    const bar = document.querySelector('.nav-frame')
+    const main = document.querySelector('main')
+    const sticky = new IntersectionObserver(([entry]) => {
+      bar.classList.toggle('is-scrolled', entry.boundingClientRect.top < 0)
+    }, { rootMargin:'0px 0px -98% 0px' })
+    const top = document.createElement('i')
+    top.className = 'page-start'
+    top.setAttribute('aria-hidden','true')
+    main.before(top)
+    sticky.observe(top)
     for (const menu of document.querySelectorAll('.nav-menu')) {
       menu.addEventListener('click', event => { if (event.target.closest('a')) menu.open = false })
       document.addEventListener('click', event => { if (!menu.contains(event.target)) menu.open = false })
@@ -30,27 +40,54 @@
     }
     keepSection()
     addEventListener('hashchange', keepSection)
+
+    const chapters = [...document.querySelectorAll('main > #features, main > #download')]
+    if (chapters.length) {
+      const selected = new Set()
+      const links = [...bar.querySelectorAll('.nav-links a')]
+      const current = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) selected.add(entry.target.id)
+          else selected.delete(entry.target.id)
+        }
+        const active = [...selected].at(-1)
+        for (const link of links) {
+          if (active ? link.hash === '#'+active : link === links[0]) link.setAttribute('aria-current',active ? 'location' : 'page')
+          else link.removeAttribute('aria-current')
+        }
+      }, {rootMargin:'-16% 0px -69% 0px'})
+      for (const chapter of chapters) current.observe(chapter)
+    }
   }
 
   function installMotion() {
-    const target = document.querySelector('[data-parallax]')
-    if (!target) return
-    let queued = false
-    function update() {
-      queued = false
-      const offset = reducedMotion.matches || matchMedia('(max-width: 850px)').matches ? 0 : Math.min(15, scrollY * 0.0375)
-      target.style.setProperty('--drift', `${offset}px`)
-    }
-    addEventListener('scroll', () => {
-      if (queued || reducedMotion.matches || scrollY > innerHeight * 1.2) return
-      queued = true
-      requestAnimationFrame(update)
-    }, { passive: true })
+    const target = document.querySelector('[data-echo-stage]')
+    if (!target || navigator.connection?.saveData || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4)) return
     const visible = new IntersectionObserver(([entry]) => {
-      target.closest('.hero-window').classList.toggle('orbit-visible', entry.isIntersecting)
+      target.classList.toggle('echo-live', entry.isIntersecting && !reducedMotion.matches)
+    })
+    reducedMotion.addEventListener('change', () => {
+      target.classList.remove('echo-live')
+      visible.unobserve(target)
+      visible.observe(target)
     })
     visible.observe(target)
-    reducedMotion.addEventListener('change',update)
+  }
+
+  function installShowcase() {
+    const showcase = document.querySelector('[data-showcase]')
+    if (!showcase) return
+    const controls = showcase.querySelector('.showcase-controls')
+    const buttons = [...controls.querySelectorAll('[data-showcase-view]')]
+    const panels = [...showcase.querySelectorAll('[data-showcase-panel]')]
+    const status = showcase.querySelector('[data-showcase-status]')
+    controls.hidden = false
+    for (const button of buttons) button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return
+      for (const item of buttons) item.setAttribute('aria-pressed',String(item === button))
+      for (const panel of panels) panel.hidden = panel.dataset.showcasePanel !== button.dataset.showcaseView
+      status.textContent = button.textContent
+    })
   }
 
   async function installPlatformPicker() {
@@ -140,6 +177,8 @@
     const dialog = document.querySelector('[data-media-dialog]')
     if (!dialog) return null
     const image = dialog.querySelector('[data-gallery-image]')
+    const error = dialog.querySelector('[data-gallery-error]')
+    const original = dialog.querySelector('[data-gallery-source]')
     const title = dialog.querySelector('[data-gallery-title]')
     const caption = dialog.querySelector('[data-gallery-caption]')
     const directions = dialog.querySelectorAll('[data-gallery-nav]')
@@ -149,11 +188,14 @@
     function render() {
       const record = records[current]
       title.textContent = record.caption
+      error.hidden = true
+      original.href = record.src
       image.alt = record.alt
       image.src = record.src
       caption.textContent = v.galleryIndex.replace('{index}',current+1).replace('{total}',records.length)
       for (const direction of directions) direction.disabled = records.length < 2
     }
+    image.addEventListener('error',() => { error.hidden = false })
     function open(items, index, source) {
       records = items
       current = index
@@ -214,10 +256,24 @@
   function connectDemo(gallery) {
     const demo = document.querySelector('[data-demo]')
     if (!demo) return
+    demo.querySelector('[data-demo-loading]').hidden = false
     let controller
+    let started = false
     function start() {
-      if (!controller) controller = globalThis.oooDemo.install(state,gallery)
+      if (started) return controller
+      started = true
       approaching.disconnect()
+      try {
+        controller = globalThis.oooDemo.install(state,gallery)
+      } catch {
+        const panel = demo.querySelector('[data-demo-panel]')
+        const message = document.createElement('p')
+        message.className = 'demo-empty'
+        message.setAttribute('role','status')
+        message.textContent = v.demoError
+        panel.replaceChildren(message)
+        for (const control of demo.querySelectorAll('button, input, select')) control.disabled = true
+      }
       return controller
     }
     const approaching = new IntersectionObserver(([entry]) => {
@@ -226,9 +282,9 @@
     approaching.observe(demo)
     demo.addEventListener('focusin',start,{once:true})
     demo.addEventListener('click',start,{capture:true,once:true})
-    document.querySelector('[data-open-search]').addEventListener('click',() => start().show('chat',true))
+    document.querySelector('[data-open-search]').addEventListener('click',() => start()?.searchExample())
     for (const shortcut of document.querySelectorAll('[data-open-demo]')) {
-      shortcut.addEventListener('click',() => start().show(shortcut.dataset.openDemo))
+      shortcut.addEventListener('click',() => start()?.show(shortcut.dataset.openDemo))
     }
   }
 
@@ -294,6 +350,7 @@
 
   installNavigation()
   installMotion()
+  installShowcase()
   installPlatformPicker()
   installDownloads()
   const gallery = installGallery()

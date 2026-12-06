@@ -44,23 +44,31 @@
     if (!container) return
     const { v,preview:copy } = state
     const contacts = container.querySelector('[data-demo-contacts]')
+    const contactPicker = container.querySelector('[data-demo-contact-picker]')
     const panel = container.querySelector('[data-demo-panel]')
     const summary = container.querySelector('[data-demo-insight]')
     const search = container.querySelector('[data-demo-search]')
     const dates = container.querySelector('[data-demo-date]')
+    const range = container.querySelector('[data-demo-range]')
+    const rangeWrap = container.querySelector('[data-demo-range-wrap]')
+    const dateOutput = container.querySelector('[data-demo-date-output]')
     const status = container.querySelector('[data-demo-status]')
     const tabs = [...container.querySelectorAll('[data-demo-tab]')]
     const locale = state.lang === 'en' ? 1 : 0
     const formatter = new Intl.DateTimeFormat(locale ? 'en' : 'zh-CN',{ dateStyle:'medium',timeZone:'UTC' })
     const displayDate = day => formatter.format(new Date(day+'T00:00:00Z'))
+    const shortDate = new Intl.DateTimeFormat(locale ? 'en' : 'zh-CN',{ month:'short',day:'numeric',timeZone:'UTC' })
     const messages = chats.flatMap(chat => chat.messages.map((message,index) => ({...message,chat:chat.id,name:chat.names[locale],id:`${chat.id}-${index}`,text:message.words[locale]})))
       .sort((left,right) => `${left.day} ${left.at}`.localeCompare(`${right.day} ${right.at}`))
     let contact = 'all'
     let tab = 'chat'
 
-    for (const day of new Set(messages.map(message => message.day))) dates.add(new Option(displayDate(day),day))
+    const days = ['',...new Set(messages.map(message => message.day))]
+    range.max = String(days.length - 1)
+    for (const day of days.slice(1)) dates.add(new Option(displayDate(day),day))
     const entries = [{ id:'all',names:[v.allChats,v.allChats],avatar:'∗' },...chats]
     for (const item of entries) {
+      contactPicker.add(new Option(item.names[locale],item.id))
       const button = create('button','demo-contact')
       button.type = 'button'
       button.dataset.contact = item.id
@@ -129,6 +137,7 @@
     }
 
     function renderTimeline(records) {
+      if (dates.value) return renderMessages(records,search.value.trim())
       const list = create('ol','demo-timeline')
       for (const [day,count] of grouped(records)) {
         const row = create('li')
@@ -149,14 +158,24 @@
       const max = Math.max(...groups.map(([,count]) => count))
       for (const [day,count] of groups) {
         const row = create('li')
-        const time = create('time','',displayDate(day))
+        const time = create('time','',shortDate.format(new Date(day+'T00:00:00Z')))
         time.dateTime = day
         const track = create('span','activity-track')
         const bar = create('i')
-        bar.style.width = `${count/max*100}%`
+        bar.style.height = `${count/max*100}%`
         track.setAttribute('aria-hidden','true')
         track.append(bar)
-        row.append(time,track,create('span','',String(count)))
+        const countLabel = create('span','',String(count))
+        const control = button('', 'activity-day', () => {
+          dates.value = day
+          tab = 'timeline'
+          update()
+          range.focus({ preventScroll:true })
+        })
+        control.setAttribute('aria-label', `${displayDate(day)} · ${count} ${copy.messages}`)
+        control.title = control.getAttribute('aria-label')
+        control.append(countLabel,track,time)
+        row.append(control)
         list.append(row)
       }
       card.append(create('h3','',v.activity),list)
@@ -196,15 +215,21 @@
       const normalized = query.toLowerCase()
       const records = messages.filter(record => (contact === 'all' || record.chat === contact) && (!dates.value || record.day === dates.value) && (!normalized || [record.text,record.name].some(value => value.toLowerCase().includes(normalized))))
       for (const control of contacts.children) control.setAttribute('aria-pressed', String(control.dataset.contact === contact))
+      contactPicker.value = contact
       for (const control of tabs) {
         const active = control.dataset.demoTab === tab
         control.setAttribute('aria-selected',String(active))
         control.tabIndex = active ? 0 : -1
       }
       const renderers = { chat:renderMessages, timeline:renderTimeline, media:renderMedia, insight:renderActivity }
+      rangeWrap.hidden = tab !== 'timeline'
+      range.value = String(days.indexOf(dates.value))
+      dateOutput.value = dates.selectedOptions[0].textContent
+      range.setAttribute('aria-valuetext',dateOutput.value)
       panel.setAttribute('aria-labelledby','demo-tab-'+tab)
       panel.replaceChildren(records.length ? renderers[tab](records,query) : create('p','demo-empty',query ? copy.empty : v.empty))
       status.textContent = records.length ? `${records.length} ${v.matchCount}` : query ? copy.empty : v.empty
+      status.classList.toggle('sr-only',!query)
       renderMetrics(records)
     }
 
@@ -220,7 +245,7 @@
       })
     }
     function clear() { search.value = ''; update(); search.focus() }
-    search.addEventListener('input',update)
+    search.addEventListener('input',() => { tab = 'chat'; update() })
     search.addEventListener('keydown',event => {
       if (event.key === 'Escape') { event.preventDefault(); clear() }
       if (event.key === 'Enter') {
@@ -229,6 +254,8 @@
       }
     })
     dates.addEventListener('change',update)
+    contactPicker.addEventListener('change',() => { contact = contactPicker.value; update() })
+    range.addEventListener('input',() => { dates.value = days[Number(range.value)]; update() })
     container.querySelector('[data-demo-clear]').addEventListener('click',clear)
     container.querySelector('[data-demo-reset]').addEventListener('click',() => {
       contact = 'all'; search.value = ''; dates.value = ''; tab = 'chat'
@@ -236,10 +263,18 @@
     })
     update()
     return {
-      show(nextTab, focusSearch = false) {
+      show(nextTab) {
         tab = nextTab
         update()
-        if (focusSearch) search.focus({ preventScroll:true })
+      },
+      searchExample() {
+        tab = 'chat'
+        contact = 'all'
+        dates.value = ''
+        search.value = v.sampleQuery
+        update()
+        search.focus({ preventScroll:true })
+        search.select()
       }
     }
   }

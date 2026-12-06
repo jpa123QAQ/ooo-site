@@ -42,7 +42,7 @@ for (const lang of ['zh','en']) {
   for (const route of pages) {
     const file = path.join(dist,fileFor(lang,route))
     await mkdir(path.dirname(file),{recursive:true})
-    await writeFile(file,render(config,lang,route).replace(/[ \t]+$/gmu,''),'utf8')
+    await writeFile(file,render(config,lang,route),'utf8')
   }
 }
 

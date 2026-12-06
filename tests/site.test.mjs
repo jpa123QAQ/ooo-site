@@ -15,6 +15,7 @@ test('both locales render six routes with one heading, localized metadata and wo
       assert.equal([...html.matchAll(/<h1\b/gu)].length,1)
       assert.ok(html.includes(`rel="canonical" href="${new URL(publicPath(lang,route),fixture.siteUrl).href}"`))
       assert.ok(fileFor(lang,route).endsWith('.html'))
+      for (const [anchor] of html.matchAll(/<a\b[^>]*>/gu)) assert.match(anchor,/\bhref="[^"]+"/u)
       if (route !== 'notFound') assert.ok(html.includes('hreflang="x-default"'))
       if (route === 'guide') for (const id of ['install','connect','export','checksum','feedback','licenses','ai']) assert.ok(html.includes(`id="${id}"`))
     }

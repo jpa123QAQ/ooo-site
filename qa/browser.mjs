@@ -5,18 +5,20 @@ import { mkdir, open, stat, writeFile } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright-core'
 import { readConfig } from '../scripts/config.mjs'
 import { createPreviewServer } from '../scripts/preview.mjs'
 
+const qaRequire = createRequire(process.env.OOO_QA_PACKAGE ? path.resolve(process.env.OOO_QA_PACKAGE) : import.meta.url)
+const { chromium, devices } = qaRequire('playwright-core')
 const output = path.resolve(process.env.OOO_QA_OUTPUT ?? 'qa-results')
 const project = fileURLToPath(new URL('../',import.meta.url))
 const config = await readConfig(new URL('../config/releases.json',import.meta.url),true)
 const asset = config.releases[0].artifacts['windows-x64']
 const prefix = new URL(config.siteUrl).pathname
 const executablePath = process.env.OOO_CHROME_PATH ?? (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : undefined)
-const widths = [320,375,430,768,1024,1440,1920]
+const widths = [320,375,390,768,1024,1280,1440,1920,2560]
 const modes = ['light','dark']
 const paths = ['', 'guide/', 'changelog/', 'privacy/', 'terms/', '404.html'].flatMap(route => [route,'en/'+route])
 const report = { os:os.version(), node:process.version, widths, modes, viewports:[], checks:[], externalPageRequests:[] }
@@ -78,8 +80,11 @@ async function verifyDownload(download, expected) {
 async function inspectViewports() {
   for (const width of widths) {
     for (const colorScheme of modes) {
-      const height = width<=430 ? 812 : 1000
-      await session({viewport:{width,height},colorScheme},async page => {
+      const mobile = width <= 390
+      const height = mobile ? 844 : 900
+      const device = mobile ? { ...devices['iPhone 13'], deviceScaleFactor:1 } : {}
+      delete device.defaultBrowserType
+      await session({...device,viewport:{width,height},colorScheme},async page => {
         const errors = []
         const requestFailures = []
         page.on('pageerror',error => errors.push(error.message))
@@ -104,7 +109,7 @@ async function inspectViewports() {
             }))
             let sectionOverflow = 0
             if (hero && innerWidth <= 680) {
-              for (const section of document.querySelectorAll('main > .section')) {
+              for (const section of document.querySelectorAll('main .section')) {
                 section.scrollIntoView()
                 await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
                 sectionOverflow = Math.max(sectionOverflow,root.scrollWidth-root.clientWidth)
@@ -116,12 +121,14 @@ async function inspectViewports() {
             const cta = document.querySelector('[data-windows-cta]')?.getBoundingClientRect()
             return { overflow:Math.max(root.scrollWidth-root.clientWidth,sectionOverflow), heroOverflow:headline ? headline.scrollWidth-headline.clientWidth : 0, navWidth:Math.round(nav.width), navRight:Math.round(nav.right),
               bg:getComputedStyle(document.body).backgroundColor, computedScheme:getComputedStyle(root).colorScheme, menuClosed:!document.querySelector('.nav-menu').open,
+              platformStatus:document.querySelector('[data-platform-status]')?.textContent ?? null,
               images:images.length, hero:hero?.naturalWidth ?? null, headline:Boolean(document.querySelector('h1')), lang:root.lang,
               cta:cta ? {width:cta.width, height:cta.height, bottom:cta.bottom} : null }
           })
-          const expected = colorScheme === 'light' ? 'rgb(247, 249, 252)' : 'rgb(8, 9, 13)'
+          const expected = colorScheme === 'light' ? 'rgb(245, 246, 248)' : 'rgb(9, 11, 16)'
           const success = response.status()===200 && result.headline && result.overflow<=0 && result.heroOverflow<=1 && result.bg===expected &&
-            result.lang === (route.startsWith('en/') ? 'en' : 'zh-CN') && width-result.navRight>=16 && width-result.navRight<=30 && result.navWidth===48 && result.menuClosed &&
+            result.lang === (route.startsWith('en/') ? 'en' : 'zh-CN') && width-result.navRight>=16 && width-result.navRight<=34 && result.navWidth===48 && result.menuClosed &&
+            !(mobile && result.platformStatus && /浏览器报告为 Windows x64|Your browser reports Windows x64/u.test(result.platformStatus)) &&
             (!result.cta || (result.cta.height>=44 && result.cta.bottom<=height && result.cta.width>0)) && !errors.length && !requestFailures.length
           report.viewports.push({ width,height,colorScheme,route:route || '/',result:success?'passed':'failed', ...result, errors:[...errors],requestFailures:[...requestFailures] })
         }
@@ -130,25 +137,25 @@ async function inspectViewports() {
   }
   const failing = report.viewports.filter(row => row.result==='failed')
   assert.equal(failing.length,0,JSON.stringify(failing.slice(0,3)))
-  assert.equal(report.viewports.length,168)
+  assert.equal(report.viewports.length,widths.length*modes.length*paths.length)
   assert.deepEqual(report.externalPageRequests,[])
   return { cases:report.viewports.length, imageDecodes:report.viewports.reduce((sum,row)=>sum+row.images,0) }
 }
 
 try {
-  await check('all 12 pages at seven widths in both themes',inspectViewports)
+  await check('all 12 pages at nine widths in both themes',inspectViewports)
 
   await check('system theme, explicit override, storage and language-route preservation',() => session({colorScheme:'light'},async page => {
     await page.goto(remote.url+'guide/#checksum')
     const theme = page.locator('[data-theme-control]')
     assert.equal(await theme.inputValue(),'system')
     const background = () => page.locator('body').evaluate(body=>getComputedStyle(body).backgroundColor)
-    assert.equal(await background(),'rgb(247, 249, 252)')
+    assert.equal(await background(),'rgb(245, 246, 248)')
     await page.emulateMedia({colorScheme:'dark'})
-    assert.equal(await background(),'rgb(8, 9, 13)')
+    assert.equal(await background(),'rgb(9, 11, 16)')
     await page.locator('.nav-toggle').click()
     await theme.selectOption('light')
-    assert.equal(await background(),'rgb(247, 249, 252)')
+    assert.equal(await background(),'rgb(245, 246, 248)')
     await page.reload()
     assert.equal(await theme.inputValue(),'light')
     await page.locator('.nav-toggle').click()
@@ -157,7 +164,7 @@ try {
     assert.equal(await theme.inputValue(),'light')
     await page.locator('.nav-toggle').click()
     await theme.selectOption('system')
-    assert.equal(await background(),'rgb(8, 9, 13)')
+    assert.equal(await background(),'rgb(9, 11, 16)')
   }))
 
   await check('hamburger menu, keyboard focus, vertical controls, navigation and FAQ',() => session({viewport:{width:320,height:812}},async page => {
@@ -205,6 +212,8 @@ try {
     await page.locator('[data-open-search]').click()
     assert.ok(await active(page,'[data-demo-search]'))
     const search = page.locator('[data-demo-search]')
+    assert.ok((await search.inputValue()).length > 0)
+    assert.ok(await page.locator('[data-demo-panel] mark').count() > 0)
     await search.fill('咖啡')
     assert.equal(await page.locator('#demo-panel mark').textContent(),'咖啡')
     await search.press('Enter')
@@ -224,11 +233,20 @@ try {
     await page.locator('#demo-tab-chat').focus()
     await page.keyboard.press('ArrowRight')
     assert.ok(await active(page,'#demo-tab-timeline'))
-    assert.equal(await page.locator('.timeline-date time').getAttribute('datetime'),'2026-05-09')
+    const range = page.locator('[data-demo-range]')
+    assert.match(await range.getAttribute('aria-valuetext'),/5月9日/u)
+    await range.press('Home')
+    assert.equal(await page.locator('.timeline-date time').first().getAttribute('datetime'),'2026-05-09')
+    await page.locator('.timeline-date').first().click()
+    assert.equal(await page.locator('[data-demo-date]').inputValue(),'2026-05-09')
+    await page.locator('#demo-tab-timeline').focus()
     await page.keyboard.press('End')
     assert.ok(await active(page,'#demo-tab-insight'))
     assert.equal(await page.locator('.activity-chart li').count(),1)
     assert.equal(await page.locator('.demo-metric dd').first().textContent(),'2')
+    await page.locator('.activity-day').first().click()
+    assert.ok(await active(page,'[data-demo-range]'))
+    assert.equal(await page.locator('#demo-panel .demo-message').count(),2)
     await page.locator('[data-demo-reset]').click()
     assert.equal(await page.locator('[data-demo-date]').inputValue(),'')
     assert.equal(await page.locator('[data-contact="all"]').getAttribute('aria-pressed'),'true')
@@ -237,6 +255,56 @@ try {
     assert.equal(await page.locator('#demo-panel mark').count(),5)
     await page.locator('[data-demo-clear]').click()
     assert.ok(await active(page,'[data-demo-search]'))
+  }))
+
+  await check('showcase tabs, full-resolution source, and failure recovery',() => session({viewport:{width:390,height:844}},async page => {
+    await page.goto(remote.url+'#product')
+    const reportTab = page.locator('[data-showcase-view="report"]')
+    await reportTab.press('Enter')
+    assert.equal(await reportTab.getAttribute('aria-pressed'),'true')
+    assert.equal(await page.locator('[data-showcase-panel]:visible').count(),1)
+    const selected = page.locator('[data-showcase-panel="report"] button')
+    await verifyImage(selected.locator('img'))
+    await selected.click()
+    const dialog = page.locator('[data-media-dialog]')
+    const source = dialog.locator('[data-gallery-source]')
+    assert.match(await source.getAttribute('href'),/report-1400\.webp$/u)
+    await page.keyboard.press('Escape')
+    assert.ok(await active(page,'[data-showcase-panel="report"] button'))
+    await page.route('**/assets/screens/chat-1360.webp',route=>route.abort())
+    await page.locator('[data-showcase-view="chat"]').click()
+    await page.locator('.hero-screen').click()
+    await dialog.locator('[data-gallery-error]').waitFor({state:'visible'})
+    await dialog.locator('[data-gallery-nav="1"]').click()
+    await verifyImage(dialog.locator('[data-gallery-image]'))
+    assert.ok(!await dialog.locator('[data-gallery-error]').isVisible())
+  }))
+
+  await check('mobile contact picker and desktop contact list stay in sync',() => session({viewport:{width:320,height:844}},async page => {
+    await page.goto(remote.url+'en/#preview')
+    const picker = page.locator('[data-demo-contact-picker]')
+    await picker.locator('option').first().waitFor({state:'attached'})
+    assert.ok(await picker.isVisible())
+    assert.ok(!await page.locator('.demo-chats').isVisible())
+    await picker.selectOption('fern')
+    assert.equal(await page.locator('#demo-panel .demo-message').count(),3)
+    await page.setViewportSize({width:1440,height:900})
+    assert.ok(await page.locator('.demo-chats').isVisible())
+    assert.equal(await page.locator('[data-contact="fern"]').getAttribute('aria-pressed'),'true')
+    await page.locator('[data-contact="river"]').click()
+    await page.setViewportSize({width:320,height:844})
+    assert.equal(await picker.inputValue(),'river')
+    await page.locator('[data-demo-reset]').click()
+    assert.equal(await picker.inputValue(),'all')
+  }))
+
+  await check('demo displays a recoverable error if its script fails',() => session({},async page => {
+    await page.route('**/demo.js',route=>route.abort())
+    await page.goto(remote.url+'#preview')
+    await page.locator('[data-demo-panel] [role=status]').waitFor()
+    assert.match(await page.locator('[data-demo-panel]').textContent(),/刷新页面/u)
+    assert.ok(await page.locator('[data-demo-search]').isDisabled())
+    assert.ok(await page.locator('.showcase-window .hero-screen').isEnabled())
   }))
 
   await check('native screenshot and demo gallery keyboard navigation, Alt text and focus restore',() => session({},async page => {
@@ -285,6 +353,8 @@ try {
     assert.match(await page.locator('[data-guide-results]').textContent(),/没有匹配/u)
     await search.press('Escape')
     assert.equal(await search.inputValue(),'')
+    await page.locator('#start .guide-neighbor').click()
+    assert.ok(page.url().endsWith('#install'))
     await page.setViewportSize({width:375,height:812})
     await page.locator('.guide-compact summary').click()
     await page.locator('.guide-compact a[href="#ai"]').click()
@@ -400,7 +470,7 @@ try {
       await page.goto(remote.url+route)
       const target = page.locator(selector)
       await target.scrollIntoViewIfNeeded()
-      await target.screenshot({path:path.join(output,`v21-${name}-desktop-dark.png`),animations:'disabled',timeout:10000})
+      await page.screenshot({path:path.join(output,`v3-${name}-desktop-dark.png`),animations:'disabled',timeout:10000})
     })
   }
   for (const [name,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:375,height:812}]]) {
@@ -408,12 +478,12 @@ try {
       await page.goto(remote.url)
       await page.locator('.nav-toggle').click()
       await page.locator('.nav-panel').waitFor({state:'visible'})
-      await page.screenshot({path:path.join(output,`v21-menu-${name}-dark.png`),animations:'disabled'})
+      await page.screenshot({path:path.join(output,`v3-menu-${name}-dark.png`),animations:'disabled'})
     })
   }
 } finally {
   report.completedAt = new Date().toISOString()
-  await writeFile(path.join(output,'browser-v21.json'),JSON.stringify(report,null,2)+'\n')
+  await writeFile(path.join(output,'browser-v3.json'),JSON.stringify(report,null,2)+'\n')
   await browser.close()
   remote.server.close()
   local.server.close()
