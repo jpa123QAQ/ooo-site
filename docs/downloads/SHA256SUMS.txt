@@ -1,2 +1,3 @@
 effa624967af5a75aa92c0405e084aedb5982e72b9ef4bce9e90313399921f4a  oOo-0.9.0-rc.25-Setup.exe
 70313c3d22364aca13ecbe7dad6f7e07e103a9c339a5b5dc45e5c8c4f48291f3  oOo-0.9.0-rc.25-source.zip
+bd2a7460ebd4393cc3f72f0f62e9ed949cb25aaaa98625dc023cfd6c0757c0f2  oOo-0.9.0-rc.25-Portable.zip

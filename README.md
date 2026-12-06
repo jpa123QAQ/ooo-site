@@ -1,54 +1,60 @@
-# oOo 官网站点
+# oOo 官网 V2.1
 
-**让每一段对话，都值得被留存。**
+**对话不止于当下。**
 
-oOo 的简体中文与英文官网。采用静态生成和原生交互，使用本地托管的字体、品牌素材和合成测试账号的真实软件截图。各页面可直接访问，交互演示无需服务器接口。
+oOo 的双语产品官网。站点沿用原项目的 Node 静态构建与原生前端，支持 GitHub Pages 子路径。截图来自 oOo 的合成数据测试。一组虚构会话为搜索、时间轴、统计和媒体演示提供数据。
 
-## 本地运行
+## 在本地打开
 
-需要 Node.js 22 或更新版本，无需安装网站运行依赖。站点目录默认与经过校验的安装包及源码压缩包位于同一级。文件放在其他目录时，可以设置 `OOO_ARTIFACT_DIR`。
+需要 Node.js 22 或更新版本。构建和站点运行无需安装 npm 包。
 
 ```powershell
 node --test tests/*.test.mjs
+node scripts/build.mjs --remote
+node scripts/check-site.mjs
+node scripts/preview.mjs --remote
+```
+
+访问 `http://127.0.0.1:4173/ooo-site/`。这个模式复现 Pages 路径，下载指向真实 GitHub 发行。开发样式时也可直接打开 `dist-remote/index.html`，使用本地服务器可同时验证深层 404、路由和下载行为。
+
+若已有安装包和源码包，可生成包含本地下载文件的离线构建。默认从站点目录的上一级读取；文件另存时设置 `OOO_ARTIFACT_DIR`。构建会核对字节数和 SHA-256。
+
+```powershell
+$env:OOO_ARTIFACT_DIR = 'D:\Downloads\oOo-artifacts'
 node scripts/build.mjs
 node scripts/preview.mjs
 ```
 
-浏览器打开 `http://127.0.0.1:4173`，也可直接打开 `dist/index.html`。本地构建会核对待下载文件的字节数和 SHA-256。`node scripts/build.mjs --html-only` 只供缺少大文件时调整视觉稿。
+## 修改页面和发行信息
 
-## 文件位置
-
-| 位置 | 内容 |
+| 文件 | 用途 |
 | --- | --- |
-| `src/content.mjs` | 双语内容、功能与更新日志 |
-| `src/render.mjs` | 首页、文档、版本记录、政策及 404 的生成组件 |
-| `src/icons.mjs` | 界面图标 |
-| `public/` | 样式、主题、搜索演示、媒体与下载交互 |
-| `public/assets/` | oOo Logo、网站图标、社交分享封面与合成数据预览 |
-| `config/releases.json` | 软件版本、平台、文件大小、SHA-256、可验证的下载地址 |
-| `.github/workflows/pages.yml` | GitHub Pages 流程 |
+| `src/render.mjs`、`src/markup.mjs` | 共享导航、页脚、SEO、相对链接和图片组件 |
+| `src/home.mjs`、`src/articles.mjs` | 首页、下载、更新日志、指南和声明的页面组件 |
+| `src/content.mjs`、`src/v21.mjs`、`src/guide.mjs` | 双语文案、指南章节与共享 FAQ |
+| `public/styles.css`、`public/theme.js` | 深浅主题、版式、响应式样式与外观偏好 |
+| `public/site.js`、`public/demo.js`、`public/platform.js` | 筛选、搜索、图片预览、文件操作及平台识别 |
+| `src/images.json`、`public/assets/` | WebP 截图规格、品牌资源、分享封面和本地字体 |
+| `config/releases.json`、`scripts/config.mjs` | 发行清单、时间、权限、版本说明和配置验证 |
+| `tests/`、`qa/`、`scripts/check-site.mjs` | 单元测试、真实浏览器脚本、Lighthouse 和静态链接检查 |
 
-## GitHub Pages 部署
+将最新的桌面发行记录放在 `releases` 的第一项。其余版本按项目发布顺序排列。使用 GitHub `published_at` 的 UTC 字符串；历史日期未核实时填 `null`。构建按北京时间展示日期。渠道使用 `stable`、`candidate` 或 `preview`。大文件的 `bytes` 和 `sha256` 均使用实测值，`signatureStatus` 使用 `unsigned`、`signed` 或 `unknown`。
 
-1. 将本站源代码放入拥有发布权限的 GitHub 仓库。仓库目前的可见性由所有者决定。
-2. 在 GitHub Releases 创建经确认的候选版。用发行附件上传安装包、桌面源码压缩包、校验文件和测试说明。当前版本的安装包超出普通 Git 文件大小限制。
-3. 从发行页读取真实附件地址、大小和日期，填写 `config/releases.json`。填写带尾部 `/` 的实际 Pages 地址；私有发行使用 `github.privateDownloads: true` 标明访问权限。没有公开源码时将 `github.publicSource` 设为 `false`。没有反馈地址时保留 `feedbackUrl: null`，页脚会指向反馈说明。
-4. 在仓库 **Settings → Pages** 选择 **GitHub Actions**，然后在 **Actions → Deploy oOo website** 手动运行流程。部署产物在 `dist-remote/`，安装文件留在 GitHub Releases。
-5. 在 Pages 地址核对中英首页、404、版本和附件链接。若下载需要登录，用有仓库读取权限的 GitHub 账号核对附件大小与 SHA-256。
+`url` 从正式发行附件复制，`access` 使用 `public` 或 `repository`。没有可核实的附件时将其链接留空。`localFile: false` 表示离线构建也保留该附件的发行链接。`github.publicSource` 控制源码仓库入口。`github.privateDownloads` 是清单中未单独填写 `access` 的默认值。站点只使用 GitHub 公开入口或 GitHub 自己的权限检查，前端配置不需要令牌。
 
-也可使用 Pages 的 **Deploy from a branch** 部署。将 `node scripts/build.mjs --remote` 生成的内容放到主分支 `docs/`，选用该目录作为发布源。`docs/` 包含 `.nojekyll`，分支部署可直接发布这个目录中的静态文件。
+## 部署到 GitHub Pages
 
-仓库套餐必须支持对应可见性的 GitHub Pages。私有仓库的 Pages 网站在允许发布时仍可能对互联网可见。私有仓库的发行附件依然受仓库读取权限约束。[GitHub Pages 配置](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [GitHub Releases 附件限制](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
+当前 Pages 项目使用 `jpa123QAQ/ooo-site` 的 `main` 分支 `/docs`。拿到网站发布授权后，可沿用当前发布源。
 
-## 验收范围
+1. 运行 `node --test tests/*.test.mjs`、`node scripts/build.mjs --remote` 和 `node scripts/check-site.mjs`。
+2. 把 `dist-remote` 的**内容**放入网站仓库的 `docs/`，保留 `.nojekyll`。也可以使用交付的 Pages 压缩包。
+3. 提交网站仓库中的 `docs/`，等待 Pages 构建完成。以未登录浏览器检查首页、英文页、深层 404、校验文件和发行附件。
+4. 如需回退网页，从上一可用提交恢复 `docs/` 并重新发布。桌面附件独立由软件仓库的 Releases 管理。
 
-[官网验收清单](QA.md)
+若将 Pages 的发布源改为 **GitHub Actions**，可在 **Actions → Deploy oOo website** 手动触发已有工作流。流程会运行测试、构建和内部链接检查。保持 `siteUrl` 为实际网站地址并保留尾斜线。站点的 `sitemap.xml` 可提交给搜索引擎；项目型 Pages 的 `robots.txt` 位于子路径下，爬虫控制仍由主机根路径规则决定。 [Pages 配置说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-- 桌面、平板和移动宽度均可阅读和导航，主题跟随系统或手动切换。
-- 中文和英文页面均提供下载、使用文档、更新日志、隐私、条款及 404。
-- 演示可切换联系人、搜索、查看时间轴、查看媒体和统计。数据为虚构内容。
-- 当前唯一发布机型为 Windows x64。其他平台会显示「暂未支持」。
-- 本地安装包及源码能够下载，链接与 SHA-256 可以核对。远端发布使用实际发行附件链接，发布模式会拦截缺失的地址。
-- 未核实的历史发布日期保持空值，页面会标明。尚未配置的部署地址、公开仓库和反馈地址保持空值。
+## 验收和许可证
 
-Inter 以 SIL Open Font License 1.1 分发，全文位于 `public/assets/inter-license.txt`。[Inter](https://rsms.me/inter/)
+[复现验收步骤](QA.md) · [改动清单](CHANGELOG-WEBSITE.md)
+
+网站字体 Inter 采用 SIL Open Font License 1.1，许可全文位于 `public/assets/inter-license.txt`。桌面应用的上游与第三方许可见「使用指南 → 关于 oOo 与许可证」。 [Inter 字体](https://rsms.me/inter/) · [WeFlow 上游](https://github.com/hicccc77/WeFlow)

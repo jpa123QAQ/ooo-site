@@ -25,6 +25,7 @@ jobs:
           node-version: 22
       - run: node --test tests/*.test.mjs
       - run: node scripts/build.mjs --remote
+      - run: node scripts/check-site.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

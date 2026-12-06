@@ -4,7 +4,7 @@ import { copyFile, cp, mkdir, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readConfig } from './config.mjs'
-import { fileFor, render } from '../src/render.mjs'
+import { fileFor, publicPath, render } from '../src/render.mjs'
 
 const project = fileURLToPath(new URL('../', import.meta.url))
 const remote = process.argv.includes('--remote')
@@ -42,12 +42,12 @@ for (const lang of ['zh','en']) {
   for (const route of pages) {
     const file = path.join(dist,fileFor(lang,route))
     await mkdir(path.dirname(file),{recursive:true})
-    await writeFile(file,render(config,lang,route),'utf8')
+    await writeFile(file,render(config,lang,route).replace(/[ \t]+$/gmu,''),'utf8')
   }
 }
 
 if (config.siteUrl) {
-  const urls = ['zh','en'].flatMap(lang=>pages.filter(route=>route!=='notFound').map(route=>new URL(fileFor(lang,route),config.siteUrl).href))
+  const urls = ['zh','en'].flatMap(lang=>pages.filter(route=>route!=='notFound').map(route=>new URL(publicPath(lang,route),config.siteUrl).href))
   const xml = urls.map(url=>`<url><loc>${url.replaceAll('&','&amp;')}</loc></url>`).join('\n')
   await writeFile(path.join(dist,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xml}\n</urlset>\n`)
   await writeFile(path.join(dist,'robots.txt'),`User-agent: *\nAllow: /\nSitemap: ${new URL('sitemap.xml',config.siteUrl).href}\n`)

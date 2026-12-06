@@ -1,0 +1,138 @@
+{
+  "chat": {
+    "width": 1360,
+    "height": 900,
+    "variants": [
+      {
+        "asset": "assets/screens/chat-480.webp",
+        "width": 480
+      },
+      {
+        "asset": "assets/screens/chat-880.webp",
+        "width": 880
+      },
+      {
+        "asset": "assets/screens/chat-1360.webp",
+        "width": 1360
+      }
+    ]
+  },
+  "library": {
+    "width": 1320,
+    "height": 900,
+    "variants": [
+      {
+        "asset": "assets/screens/library-480.webp",
+        "width": 480
+      },
+      {
+        "asset": "assets/screens/library-880.webp",
+        "width": 880
+      },
+      {
+        "asset": "assets/screens/library-1320.webp",
+        "width": 1320
+      }
+    ]
+  },
+  "report": {
+    "width": 1400,
+    "height": 900,
+    "variants": [
+      {
+        "asset": "assets/screens/report-480.webp",
+        "width": 480
+      },
+      {
+        "asset": "assets/screens/report-880.webp",
+        "width": 880
+      },
+      {
+        "asset": "assets/screens/report-1400.webp",
+        "width": 1400
+      }
+    ]
+  },
+  "clone": {
+    "width": 1360,
+    "height": 1040,
+    "variants": [
+      {
+        "asset": "assets/screens/clone-480.webp",
+        "width": 480
+      },
+      {
+        "asset": "assets/screens/clone-880.webp",
+        "width": 880
+      },
+      {
+        "asset": "assets/screens/clone-1360.webp",
+        "width": 1360
+      }
+    ]
+  },
+  "relationship": {
+    "width": 1360,
+    "height": 1040,
+    "variants": [
+      {
+        "asset": "assets/screens/relationship-480.webp",
+        "width": 480
+      },
+      {
+        "asset": "assets/screens/relationship-880.webp",
+        "width": 880
+      },
+      {
+        "asset": "assets/screens/relationship-1360.webp",
+        "width": 1360
+      }
+    ]
+  },
+  "moments": {
+    "width": 1400,
+    "height": 900,
+    "variants": [
+      {
+        "asset": "assets/screens/moments-480.webp",
+        "width": 480
+      },
+      {
+        "asset": "assets/screens/moments-880.webp",
+        "width": 880
+      },
+      {
+        "asset": "assets/screens/moments-1400.webp",
+        "width": 1400
+      }
+    ]
+  },
+  "splash": {
+    "width": 800,
+    "height": 500,
+    "variants": [
+      {
+        "asset": "assets/screens/splash-480.webp",
+        "width": 480
+      },
+      {
+        "asset": "assets/screens/splash-800.webp",
+        "width": 800
+      }
+    ]
+  },
+  "installer": {
+    "width": 806,
+    "height": 503,
+    "variants": [
+      {
+        "asset": "assets/screens/installer-480.webp",
+        "width": 480
+      },
+      {
+        "asset": "assets/screens/installer-806.webp",
+        "width": 806
+      }
+    ]
+  }
+}

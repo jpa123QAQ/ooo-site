@@ -2,15 +2,15 @@
   "siteUrl": "https://jpa123qaq.github.io/ooo-site/",
   "github": {
     "url": "https://github.com/jpa123QAQ/oOo",
-    "publicSource": false,
-    "privateDownloads": true
+    "publicSource": true,
+    "privateDownloads": false
   },
   "feedbackUrl": "https://github.com/jpa123QAQ/ooo-site/issues",
   "localArtifactDirectory": "..",
   "releases": [
     {
       "version": "0.9.0-rc.25",
-      "date": "2026-12-05",
+      "publishedAt": "2026-12-05T14:29:58Z",
       "channel": "candidate",
       "tag": "v0.9.0-rc.25",
       "artifacts": {
@@ -18,21 +18,71 @@
           "name": "oOo-0.9.0-rc.25-Setup.exe",
           "bytes": 367655424,
           "sha256": "effa624967af5a75aa92c0405e084aedb5982e72b9ef4bce9e90313399921f4a",
+          "signatureStatus": "unsigned",
+          "requirements": {
+            "zh-CN": "Windows 10 或 11，x64",
+            "en": "Windows 10 or 11, x64"
+          },
+          "access": "public",
           "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.25/oOo-0.9.0-rc.25-Setup.exe"
         },
         "source": {
           "name": "oOo-0.9.0-rc.25-source.zip",
           "bytes": 60124691,
           "sha256": "70313c3d22364aca13ecbe7dad6f7e07e103a9c339a5b5dc45e5c8c4f48291f3",
+          "access": "public",
           "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.25/oOo-0.9.0-rc.25-source.zip"
+        },
+        "portable": {
+          "name": "oOo-0.9.0-rc.25-Portable.zip",
+          "bytes": 367404634,
+          "sha256": "bd2a7460ebd4393cc3f72f0f62e9ed949cb25aaaa98625dc023cfd6c0757c0f2",
+          "access": "public",
+          "localFile": false,
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.25/oOo-0.9.0-rc.25-Portable.zip"
         }
       },
+      "advisories": [
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "cve": "CVE-2026-144291",
+          "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+          "package": "glob",
+          "installed": "7.2.3",
+          "patched": "14.0.6",
+          "severity": "moderate",
+          "status": "open",
+          "chain": [
+            "exceljs",
+            "unzipper",
+            "fstream",
+            "rimraf",
+            "glob"
+          ]
+        }
+      ],
       "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.25",
-      "published": true
+      "published": true,
+      "notes": {
+        "zh": {
+          "now": "独立官网、明暗启动界面与下载校验。",
+          "better": "升级 Electron 和归档、导出相关依赖。",
+          "fix": "附件保存兼容性、启动页异常处理和安装路径检查。",
+          "known": "安装包未数字签名。真实微信发送取决于客户端可提供的操作控件。",
+          "advisory": "Excel 旧解压依赖有一项中危通告。"
+        },
+        "en": {
+          "now": "Product website, themed startup screen, and file checksums.",
+          "better": "Updated Electron, archive tools, and export dependencies.",
+          "fix": "Attachment saving, startup screen failure recovery, and installation path validation.",
+          "known": "The installer is unsigned. WeChat sending depends on the controls exposed by the desktop client.",
+          "advisory": "A moderate advisory remains in a legacy Excel extraction dependency."
+        }
+      }
     },
     {
       "version": "0.9.0-rc.24",
-      "date": null,
+      "publishedAt": null,
       "channel": "candidate",
       "tag": "v0.9.0-rc.24",
       "artifacts": {
@@ -40,34 +90,104 @@
           "name": "oOo-0.9.0-rc.24-Setup.exe",
           "bytes": 342897152,
           "sha256": "648d64c4adc544ef9df88ce391ecaa1807f5bde1c09c450d337d4d66777ed3c4",
-          "url": null
+          "url": null,
+          "access": "public"
+        }
+      },
+      "notes": {
+        "zh": {
+          "now": "设置中可显示或隐藏微信聊天发送入口。",
+          "better": "改进可自选位置的安装向导与图标清晰度。",
+          "fix": "聊天发送入口依照外观设置显示。",
+          "known": "微信后台发送取决于客户端所提供的控件。"
+        },
+        "en": {
+          "now": "Appearance setting to show or hide WeChat sending in the chat viewer.",
+          "better": "Improved installer, adjustable installation location, and sharper icons.",
+          "fix": "The composer respects the appearance setting.",
+          "known": "Background sending depends on the controls exposed by WeChat."
         }
       }
     },
     {
       "version": "0.9.0-rc.23",
-      "date": null,
+      "publishedAt": null,
       "channel": "candidate",
       "tag": "v0.9.0-rc.23",
-      "artifacts": {}
+      "artifacts": {},
+      "notes": {
+        "zh": {
+          "better": "优先使用已核对输入框与发送按钮的无障碍操作。",
+          "fix": "修复部分微信窗口因焦点变化导致发送中断的问题。",
+          "known": "部分微信版本仅能检测到窗口。"
+        },
+        "en": {
+          "better": "Verified input and send controls now take priority for accessibility actions.",
+          "fix": "Fixed focus changes that interrupted sending in some WeChat windows.",
+          "known": "Some WeChat builds expose only the window to oOo."
+        }
+      }
     },
     {
       "version": "0.9.0-rc.15",
-      "date": "2026-11-24",
+      "publishedAt": "2026-11-24T13:02:32Z",
       "channel": "candidate",
       "tag": "v0.9.0-rc.15",
       "published": true,
       "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.15",
-      "artifacts": {}
+      "artifacts": {},
+      "notes": {
+        "zh": {
+          "now": "AI 模拟可使用最早可读的本机私聊统计。",
+          "better": "置顶会话优先，列表按各组最后消息时间排序。",
+          "fix": "长文件名、窄窗口报错和导出期间的快照编辑得到修复。",
+          "known": "实测微信版本的后台发送控件不可核对。"
+        },
+        "en": {
+          "now": "AI simulation uses statistics from the earliest readable local chats.",
+          "better": "Pinned conversations appear first, with each group sorted by recent activity.",
+          "fix": "Fixed long filenames, error layouts in narrow windows, and snapshot editing during exports.",
+          "known": "The tested WeChat build had no verifiable background send control."
+        }
+      }
     },
     {
       "version": "0.9.0-rc.14",
-      "date": "2026-11-23",
+      "publishedAt": "2026-11-23T13:12:53Z",
       "channel": "candidate",
       "tag": "v0.9.0-rc.14",
       "published": true,
       "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.14",
-      "artifacts": {}
+      "artifacts": {},
+      "notes": {
+        "zh": {
+          "now": "情感分析与具备双边气泡的 AI 模拟。",
+          "better": "改善根据对话给出的回复建议，以及模拟头像和主动续聊。",
+          "known": "旧版发行的兼容性细节见 GitHub 发行说明。"
+        },
+        "en": {
+          "now": "Relationship insights and AI simulations with a two-person chat layout.",
+          "better": "Conversation-based reply suggestions, simulated avatars, and proactive follow-ups.",
+          "known": "See the GitHub release notes for older compatibility details."
+        }
+      }
+    },
+    {
+      "version": "0.9.0-rc.10",
+      "publishedAt": "2026-11-14T12:20:26Z",
+      "channel": "candidate",
+      "tag": "1.0.0",
+      "published": true,
+      "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/1.0.0",
+      "artifacts": {},
+      "notes": {
+        "zh": {
+          "now": "GitHub 发行标签为 1.0.0，随附安装包的实际文件版本为 RC10。"
+        },
+        "en": {
+          "now": "The GitHub release is tagged 1.0.0. Its installer file is version RC10."
+        }
+      }
     }
   ]
 }

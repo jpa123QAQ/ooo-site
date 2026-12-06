@@ -1,4 +1,6 @@
 dist/
+dist-remote/
+qa-results/
 node_modules/
 *.log
 .env*

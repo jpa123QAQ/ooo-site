@@ -2,51 +2,101 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import { validateConfig } from '../scripts/config.mjs'
-import { fileFor, render } from '../src/render.mjs'
+import { escapeHtml, fileFor, publicPath, render } from '../src/render.mjs'
+import '../public/platform.js'
 
-const sample = JSON.parse(await readFile(new URL('../config/releases.json',import.meta.url),'utf8'))
+const fixture = JSON.parse(await readFile(new URL('../config/releases.json',import.meta.url),'utf8'))
+const config = (remote = true) => validateConfig(structuredClone(fixture),remote)
 
-test('both locales have six independent static pages and valid local install links', () => {
-  const config = validateConfig(structuredClone(sample))
+test('both locales render six routes with one heading, localized metadata and working anchors', () => {
   for (const lang of ['zh','en']) {
-    const home = render(config,lang,'home')
-    assert.match(home,/href="[^"]*downloads\/oOo-0\.9\.0-rc\.25-Setup\.exe"/u)
-    assert.match(home,/data-platform-panel="windows-arm64" hidden[^]*?(?:暂未支持|Unavailable)/u)
-    for (const route of ['guide','privacy','terms','changelog','notFound']) {
-      const page = render(config,lang,route)
-      assert.match(page,/<h1>/u)
+    for (const route of ['home','guide','privacy','terms','changelog','notFound']) {
+      const html = render(config(),lang,route)
+      assert.equal([...html.matchAll(/<h1\b/gu)].length,1)
+      assert.ok(html.includes(`rel="canonical" href="${new URL(publicPath(lang,route),fixture.siteUrl).href}"`))
       assert.ok(fileFor(lang,route).endsWith('.html'))
+      if (route !== 'notFound') assert.ok(html.includes('hreflang="x-default"'))
+      if (route === 'guide') for (const id of ['install','connect','export','checksum','feedback','licenses','ai']) assert.ok(html.includes(`id="${id}"`))
     }
   }
 })
 
-test('remote mode rejects an incomplete release and unsafe URLs', () => {
-  assert.throws(()=>validateConfig({...structuredClone(sample),siteUrl:null},true),/verified installer/u)
-  const unsafe = structuredClone(sample)
-  unsafe.releases[0].artifacts.source.url = 'javascript:alert(0)'
-  assert.throws(()=>validateConfig(unsafe),/HTTPS/u)
-  const wrong = structuredClone(sample)
-  wrong.releases[0].artifacts['windows-x64'].sha256 = 'invalid'
-  assert.throws(()=>validateConfig(wrong),/SHA-256/u)
-  const draft = {...structuredClone(sample),siteUrl:'https://example.test/site/'}
-  draft.releases[0].artifacts.source.url = 'https://github.com/example/oOo/releases/download/untagged-example/source.zip'
-  assert.throws(()=>validateConfig(draft,true),/Draft download URL/u)
+test('release metadata shows verified date, hashes, digital signature and access per build', () => {
+  const {releases:[latest]} = config()
+  const asset = latest.artifacts['windows-x64']
+  const html = render(config(),'en','home')
+  const local = render(config(false),'zh','home')
+  assert.ok(html.includes(asset.sha256))
+  assert.ok(html.includes(`href="${asset.url}" data-download="remote"`))
+  assert.ok(html.includes(latest.date) && html.includes('Unsigned') && html.includes('Public release'))
+  assert.ok(local.includes(`href="./downloads/${asset.name}" data-download="local"`))
+  assert.equal([...html.matchAll(/data-download="remote"/gu)].length,3)
+  assert.ok(html.includes('data-platform-choice="windows-arm64" aria-pressed="false"'))
+  assert.ok(!html.includes(`href="./downloads/${asset.name}"`))
+  assert.ok(render(config(),'en','changelog').includes('Date unverified'))
 })
 
-test('remote mode uses the verified file URLs and full social metadata', () => {
-  const config = structuredClone(sample)
-  config.siteUrl = 'https://example.test/site/'
-  config.github = { url: 'https://github.com/example/oOo', privateDownloads: true }
-  for (const artifact of Object.values(config.releases[0].artifacts)) artifact.url = `https://github.com/example/oOo/releases/download/v0.9.0-rc.25/${artifact.name}`
-  const html = render(validateConfig(config,true),'en','home')
-  assert.match(html,/data-download="remote"/u)
-  assert.match(html,/property="og:image" content="https:\/\/example.test\/site\/assets\/share.png"/u)
-  assert.match(html,/private repository/u)
-  assert.doesNotMatch(html,/href="\.\.\/downloads\/oOo-0\.9\.0-rc\.25-Setup\.exe"/u)
+test('private releases show matching requirements in downloads, guide and FAQ', () => {
+  const source = structuredClone(fixture)
+  source.github.privateDownloads = true
+  source.github.publicSource = false
+  for (const artifact of Object.values(source.releases[0].artifacts)) artifact.access = 'repository'
+  const privateConfig = validateConfig(source,true)
+  const home = render(privateConfig,'en','home')
+  const guide = render(privateConfig,'en','guide')
+  assert.equal([...home.matchAll(/data-download="restricted"/gu)].length,3)
+  assert.ok(home.includes('Requires an authorized GitHub account') && home.includes('Restricted access'))
+  assert.ok(guide.includes('GitHub account with repository read access'))
+  assert.ok(guide.includes('Private releases may show 404'))
 })
 
-test('image and navigation become absolute on an independently served 404 page', () => {
-  const fixture = {...structuredClone(sample),siteUrl:'https://example.test/site/'}
-  for (const artifact of Object.values(fixture.releases[0].artifacts)) artifact.url = `https://example.test/files/${artifact.name}`
-  assert.match(render(validateConfig(fixture,true),'zh','notFound'),/href="https:\/\/example\.test\/site\/index\.html"/u)
+test('missing installer never produces a bogus link or claim', () => {
+  const delta = structuredClone(fixture)
+  delta.releases[0].artifacts['windows-x64'].url = null
+  const html = render(validateConfig(delta,true),'en','home')
+  assert.ok(html.includes('class="btn btn-secondary" type="button" disabled'))
+  assert.ok(!html.includes('Open installer on GitHub'))
+  assert.ok(!html.includes('href="./downloads/SHA256SUMS.txt"'))
+})
+
+test('manifest rejects unverified URL patterns, exposed credentials and malformed fields', () => {
+  const mutations = [
+    [source => { source.siteUrl = null }, /exact Pages URL/u],
+    [source => { source.releases[0].channel = 'release' }, /channel/u],
+    [source => { source.releases[0].publishedAt = '2026-02-30T12:00:00Z' }, /timestamp/u],
+    [source => { source.releases[0].artifacts.source.url = 'javascript:alert(1)' }, /HTTPS/u],
+    [source => { source.releases[0].artifacts.source.url += '?access_token=fake' }, /credentials/u],
+    [source => { source.releases[0].artifacts.source.url = 'https://github.com/example/oOo/releases/download/untagged-sample/example.zip' }, /Draft download/u],
+    [source => { const asset = source.releases[0].artifacts.source; asset.access = 'repository'; asset.url = 'https://example.test/example.zip' }, /configured release/u],
+    [source => { source.releases[0].artifacts.source.sha256 = 'invalid' }, /SHA-256/u],
+    [source => { source.releases[0].artifacts.source.signatureStatus = 'automatic' }, /signature status/u]
+  ]
+  for (const [change,message] of mutations) {
+    const source = structuredClone(fixture)
+    change(source)
+    assert.throws(() => validateConfig(source,true),message)
+  }
+})
+
+test('Pages fallback works below a subpath and keeps the draft out of the sitemap', () => {
+  const html = render(config(),'zh','notFound')
+  assert.ok(html.includes('href="/ooo-site/index.html"'))
+  assert.ok(html.includes('href="/ooo-site/assets/favicon.ico"'))
+  assert.ok(html.includes('name="robots" content="noindex"'))
+  assert.equal(escapeHtml(`<>"'&`),'&lt;&gt;&quot;&#39;&amp;')
+})
+
+test('architecture recommendations only match positive x64 hints', async () => {
+  const platform = globalThis.oooPlatform
+  assert.equal(platform.classify({reported:'Windows',hints:{architecture:'x86',bitness:'64',wow64:false}}),'windows-x64')
+  assert.equal(platform.classify({reported:'Windows',hints:{architecture:'x86',bitness:'64',wow64:true}}),'windows-unknown')
+  assert.equal(platform.classify({reported:'Windows',hints:{architecture:'x86',bitness:'32',wow64:false}}),'windows-unknown')
+  assert.equal(platform.classify({reported:'Windows',hints:{architecture:'arm',bitness:'64'}}),'windows-arm64')
+  assert.equal(platform.classify({platform:'Win32',agent:'Windows NT 10.0; Win64; x64'}),'windows-unknown')
+  assert.equal(platform.classify({reported:'macOS',hints:{architecture:'arm'}}),'macos-arm64')
+  assert.equal(platform.classify({platform:'MacIntel',touches:5}),'mobile')
+  assert.equal(platform.classify({agent:'Mozilla/5.0 (Linux; Android 15)'}),'mobile')
+  assert.equal(platform.classify({agent:'Mozilla/5.0 (X11; CrOS x86_64)'}),'chromeos')
+  assert.equal(platform.classify({platform:'Linux x86_64'}),'linux')
+  assert.equal(await platform.detect({platform:'Win32',userAgentData:{platform:'Windows',async getHighEntropyValues(){throw Error('denied')}}}),'windows-unknown')
 })
