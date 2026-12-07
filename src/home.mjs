@@ -17,9 +17,10 @@ export function features(params) {
   return `<section id="archive-tools" class="section shell features">
     ${heading({ title:v.featuresTitle })}
     <div class="features-grid">
-      ${feature('insight', photoButton('report', params, '(max-width: 730px) 90vw, 670px'))}
+      ${feature('insight', photoButton('report', params, '(max-width: 730px) 90vw, 670px')+link('#preview',lang==='zh'?'查看演示消息统计':'Explore sample statistics','text-link','chart','data-open-demo="insight"'))}
       ${feature('ai', ai)}
-      ${feature('media', photoButton('moments',params,'(max-width: 730px) 90vw, 485px') + link('#preview',v.mediaDemo,'text-link','arrow-right','data-open-demo="media"'))}
+      <header class="section-heading atlas-fragments"><h2>${lang==='zh'?'每一帧，都是记忆。':'Fragments of memory.'}</h2></header>
+      ${feature('media','<div class="media-strip">'+photoButton('moments',params,'40vw')+photoButton('splash',params,'28vw',{label:t.preview.startup})+'</div>'+link('#preview',v.mediaDemo,'text-link','arrow-right','data-open-demo="media"'))}
       ${feature('export', `<div class="formats" aria-hidden="true">${archive}</div>${link(sameRoute('guide')+'#export',lang === 'zh' ? '查看导出指南' : 'Read the export guide')}`)}
     </div>
   </section>`
@@ -41,10 +42,7 @@ export function demo(params) {
     <p class="demo-query-status sr-only" role="status" data-demo-status></p>
     <div class="demo-grid"><aside class="demo-chats"><h3>${e(t.preview.contacts)}</h3><div data-demo-contacts></div></aside><section id="demo-panel" role="tabpanel" aria-labelledby="demo-tab-chat" tabindex="0" class="demo-panel" data-demo-panel><p class="demo-empty" data-demo-loading hidden>${e(v.demoLoading)}</p><noscript><p class="demo-empty">${e(v.demoRequiresJS)}</p></noscript></section><aside class="demo-side"><h3>${e(t.preview.detail)}</h3><div data-demo-insight></div></aside></div>
   </div>
-  <details id="screens" class="real-views"><summary>${e(t.preview.more)}${icon('caret')}</summary><div>${['chat','library','report','clone','relationship','moments','splash'].map(key => {
-    const caption = v.screens[key] ?? t.preview.startup
-    return `<figure>${photoButton(key,params,'(max-width: 670px) 86vw, 580px',{label:caption})}<figcaption>${e(caption)}</figcaption></figure>`
-  }).join('')}</div></details></div></section>`
+</div></section>`
 }
 
 export function download(params) {
@@ -62,7 +60,7 @@ export function download(params) {
   const statuses = platforms.map(({ id, icon: mark, label }) => `<button type="button" data-platform-choice="${id}" aria-pressed="${id === 'windows-x64'}"><span>${icon(mark)}${e(label)}</span><span>${e(hrefForAsset(latest.artifacts[id], root) ? v.platformAvailable : v.unavailable)}</span></button>`).join('')
   return `<section class="section shell" id="download">${heading({ overline:t.download.overline, title:v.downloadTitle, description:t.download.description })}<div class="download-grid">
     <article class="download-panel" data-platform-card aria-labelledby="windows-release-title">
-      <div class="download-top"><span class="platform-icon">${icon('windows')}</span><div><h3 id="windows-release-title">Windows x64</h3><p class="mono">${e(latest.version)}</p></div><span class="release-badge">${e(v.channels[latest.channel])}</span></div>
+      <div class="download-top"><span class="platform-icon">${rings()}</span><div><h3 id="windows-release-title">oOo · Windows x64</h3><p class="mono">${e(latest.version)}</p></div><span class="release-badge">${e(v.channels[latest.channel])}</span></div>
       <p class="platform-status" data-platform-status role="status">${e(v.platformGuide)}</p>
       ${installer ? `<div class="permission-note">${icon(restricted ? 'lock' : 'info')}<div><strong>${e(restricted ? v.privateAccess : v.publicAccess)}</strong><p>${e(restricted ? v.privateHelp : v.publicHelp)}</p></div></div>
       <div class="download-actions">${assetLink(artifact, root, primary, 'btn btn-primary')}${github ? link(github,t.download.release,'btn btn-secondary','arrow-up-right','target="_blank" rel="noopener noreferrer"') : ''}</div>
@@ -83,8 +81,8 @@ export function download(params) {
   </div></section>`
 }
 
-export function privacy({ t, v, sameRoute }) {
-  return `<section class="section privacy-section" id="privacy"><div class="shell privacy-block"><div class="privacy-intro">${rings()}${heading({ ...t.privacy, title:v.privacyTitle })}<div class="privacy-actions">${link(sameRoute('privacy'),t.privacy.policy,'btn btn-secondary')}${link(sameRoute('privacy')+'#security',t.privacy.security)}</div></div><dl>${t.privacy.points.map(([head,body]) => `<div><dt>${e(head)}</dt><dd>${e(body)}</dd></div>`).join('')}</dl></div></section>`
+export function privacy({ t, v, sameRoute, lang }) {
+  return `<section class="section privacy-section" id="privacy"><div class="shell privacy-block"><div class="privacy-intro">${rings()}${heading({ ...t.privacy, title:v.privacyTitle })}<ol class="data-flow"><li>${lang==="zh"?"本机档案":"Local archive"}</li><li>${lang==="zh"?"本地浏览与导出":"Browse and export locally"}</li><li>${lang==="zh"?"选用 AI 并授权 → 配置的模型":"Optional AI with consent → configured model"}</li></ol><div class="privacy-actions">${link(sameRoute('privacy'),t.privacy.policy,'btn btn-secondary')}${link(sameRoute('privacy')+'#security',t.privacy.security)}</div></div><dl>${t.privacy.points.map(([head,body]) => `<div><dt>${e(head)}</dt><dd>${e(body)}</dd></div>`).join('')}</dl></div></section>`
 }
 
 export function faq(params) {

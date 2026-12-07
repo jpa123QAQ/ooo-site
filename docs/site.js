@@ -63,14 +63,26 @@
   function installMotion() {
     const target = document.querySelector('[data-echo-stage]')
     if (!target || navigator.connection?.saveData || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4)) return
-    const visible = new IntersectionObserver(([entry]) => {
-      target.classList.toggle('echo-live', entry.isIntersecting && !reducedMotion.matches)
+    let inView = false
+    function reset() {
+      target.style.removeProperty('--atlas-x')
+      target.style.removeProperty('--atlas-y')
+    }
+    function sync() {
+      const live = inView && !document.hidden && !reducedMotion.matches
+      target.classList.toggle('echo-live',live)
+      if (!live) reset()
+    }
+    const visible = new IntersectionObserver(([entry]) => { inView=entry.isIntersecting; sync() })
+    target.addEventListener('pointermove',event=>{
+      if(event.pointerType !== 'mouse' || !target.classList.contains('echo-live')) return
+      const box=target.getBoundingClientRect()
+      target.style.setProperty('--atlas-x',((event.clientX-box.left)/box.width-.5)*20+'px')
+      target.style.setProperty('--atlas-y',((event.clientY-box.top)/box.height-.5)*16+'px')
     })
-    reducedMotion.addEventListener('change', () => {
-      target.classList.remove('echo-live')
-      visible.unobserve(target)
-      visible.observe(target)
-    })
+    target.addEventListener('pointerleave',reset)
+    document.addEventListener('visibilitychange',sync)
+    reducedMotion.addEventListener('change',sync)
     visible.observe(target)
   }
 
@@ -82,11 +94,40 @@
     const panels = [...showcase.querySelectorAll('[data-showcase-panel]')]
     const status = showcase.querySelector('[data-showcase-status]')
     controls.hidden = false
+    const frame = showcase.querySelector('.showcase-window')
+    function step(direction,focus) {
+      const selected=buttons.findIndex(button=>button.getAttribute('aria-pressed')==='true')
+      const next=buttons[(selected+direction+buttons.length)%buttons.length]
+      next.click()
+      if(focus) next.focus()
+    }
+    controls.addEventListener('keydown',event=>{
+      if (!['ArrowLeft','ArrowRight'].includes(event.key)) return
+      event.preventDefault()
+      step(event.key==='ArrowLeft'?-1:1,true)
+    })
+    let origin=null
+    let suppressClick=false
+    frame.addEventListener('touchstart',event=>{origin=event.touches.length===1?event.touches[0]:null;suppressClick=false},{passive:true})
+    frame.addEventListener('touchcancel',()=>{origin=null})
+    frame.addEventListener('touchend',event=>{
+      if (!origin) return
+      const end=event.changedTouches[0],dx=end.clientX-origin.clientX,dy=end.clientY-origin.clientY
+      origin=null
+      if(Math.abs(dx)<48 || Math.abs(dx)<Math.abs(dy)*1.5) return
+      suppressClick=true
+      step(dx<0?1:-1,false)
+    },{passive:true})
+    frame.addEventListener('click',event=>{
+      if(suppressClick && event.detail){event.preventDefault();event.stopPropagation()}
+      suppressClick=false
+    },true)
     for (const button of buttons) button.addEventListener('click', () => {
       if (button.getAttribute('aria-pressed') === 'true') return
       for (const item of buttons) item.setAttribute('aria-pressed',String(item === button))
       for (const panel of panels) panel.hidden = panel.dataset.showcasePanel !== button.dataset.showcaseView
-      status.textContent = button.textContent
+      status.textContent = button.dataset.caption
+      frame.dataset.view=button.dataset.showcaseView
     })
   }
 

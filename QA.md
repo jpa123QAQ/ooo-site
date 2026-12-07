@@ -38,3 +38,6 @@ node qa/browser.mjs
 - 在首页点击示例关键词，打开命中消息的上下文，再切换日期、清空筛选并打开媒体原图。
 - 在下载中心核对 CPU 架构、候选状态、签名状态、校验值和平台提示。实际安装验证属于桌面发行流程。
 - Lighthouse 来自本机冷启动测量。线上真实用户 INP 另需有授权的现场数据来源。
+
+跨浏览器矩阵入口为 qa/engines.mjs。安装 qa 依赖和 Playwright 对应的 Firefox 后运行 node qa/engines.mjs，Chrome 和 Edge 使用本机安装版。测试结果和截图随项目交付包提供。
+

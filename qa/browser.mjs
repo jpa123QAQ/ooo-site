@@ -125,7 +125,7 @@ async function inspectViewports() {
               images:images.length, hero:hero?.naturalWidth ?? null, headline:Boolean(document.querySelector('h1')), lang:root.lang,
               cta:cta ? {width:cta.width, height:cta.height, bottom:cta.bottom} : null }
           })
-          const expected = colorScheme === 'light' ? 'rgb(245, 246, 248)' : 'rgb(9, 11, 16)'
+          const expected = colorScheme === 'light' ? 'rgb(245, 246, 248)' : 'rgb(8, 10, 15)'
           const success = response.status()===200 && result.headline && result.overflow<=0 && result.heroOverflow<=1 && result.bg===expected &&
             result.lang === (route.startsWith('en/') ? 'en' : 'zh-CN') && width-result.navRight>=16 && width-result.navRight<=34 && result.navWidth===48 && result.menuClosed &&
             !(mobile && result.platformStatus && /浏览器报告为 Windows x64|Your browser reports Windows x64/u.test(result.platformStatus)) &&
@@ -152,7 +152,7 @@ try {
     const background = () => page.locator('body').evaluate(body=>getComputedStyle(body).backgroundColor)
     assert.equal(await background(),'rgb(245, 246, 248)')
     await page.emulateMedia({colorScheme:'dark'})
-    assert.equal(await background(),'rgb(9, 11, 16)')
+    assert.equal(await background(),'rgb(8, 10, 15)')
     await page.locator('.nav-toggle').click()
     await theme.selectOption('light')
     assert.equal(await background(),'rgb(245, 246, 248)')
@@ -164,7 +164,7 @@ try {
     assert.equal(await theme.inputValue(),'light')
     await page.locator('.nav-toggle').click()
     await theme.selectOption('system')
-    assert.equal(await background(),'rgb(9, 11, 16)')
+    assert.equal(await background(),'rgb(8, 10, 15)')
   }))
 
   await check('hamburger menu, keyboard focus, vertical controls, navigation and FAQ',() => session({viewport:{width:320,height:812}},async page => {

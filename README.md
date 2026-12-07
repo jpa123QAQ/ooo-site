@@ -1,4 +1,4 @@
-# oOo 官网 V3.0 · 时间的回响
+# oOo 官网 V4.0 · 记忆图谱
 
 **对话不止于当下。**
 
@@ -52,10 +52,12 @@ node scripts/preview.mjs
 3. 提交网站仓库中的 `docs/`，等待 Pages 构建完成。以未登录浏览器检查首页、英文页、深层 404、校验文件和发行附件。
 4. 如需回退网页，从上一可用提交恢复 `docs/` 并重新发布。桌面附件独立由软件仓库的 Releases 管理。
 
-若将 Pages 的发布源改为 **GitHub Actions**，先将 `deployment/pages-workflow.yml` 放到 `.github/workflows/`，再在 **Actions → Deploy oOo website** 手动触发。流程会运行测试、构建和内部链接检查。保持 `siteUrl` 为实际网站地址并保留尾斜线。站点的 `sitemap.xml` 可提交给搜索引擎；项目型 Pages 的 `robots.txt` 位于子路径下，爬虫控制仍由主机根路径规则决定。 [Pages 配置说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+若将 Pages 的发布源改为 **GitHub Actions**，将 `deployment/pages-workflow.yml` 放到 `.github/workflows/` 后，在 **Actions → Deploy oOo website** 手动触发。流程会运行测试、构建和内部链接检查。保持 `siteUrl` 为实际网站地址并保留尾斜线。站点的 `sitemap.xml` 可提交给搜索引擎；项目型 Pages 的 `robots.txt` 位于子路径下，爬虫控制仍由主机根路径规则决定。 [Pages 配置说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 ## 验收和许可证
 
-[复现验收步骤](QA.md) · [改动清单](CHANGELOG-WEBSITE.md) · [视觉规范](design/SYSTEM.md) · [参考网站调研](design/REFERENCES.md)
+[复现验收步骤](QA.md) · [改动清单](CHANGELOG.md) · [视觉规范](DESIGN_SYSTEM.md)
 
 网站字体 Inter 采用 SIL Open Font License 1.1，许可全文位于 `public/assets/inter-license.txt`。桌面应用的上游与第三方许可见「使用指南 → 关于 oOo 与许可证」。 [Inter 字体](https://rsms.me/inter/) · [WeFlow 上游](https://github.com/hicccc77/WeFlow)
+
+[部署说明](DEPLOYMENT.md)
