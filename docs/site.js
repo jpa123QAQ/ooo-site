@@ -324,6 +324,11 @@
     demo.addEventListener('focusin',start,{once:true})
     demo.addEventListener('click',start,{capture:true,once:true})
     document.querySelector('[data-open-search]').addEventListener('click',() => start()?.searchExample())
+    for (const link of document.querySelectorAll('[data-atlas-date]')) {
+      link.addEventListener('click', event => {
+        if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) start()?.revisit(link.dataset.atlasDate)
+      })
+    }
     for (const shortcut of document.querySelectorAll('[data-open-demo]')) {
       shortcut.addEventListener('click',() => start()?.show(shortcut.dataset.openDemo))
     }
