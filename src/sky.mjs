@@ -11,9 +11,18 @@ export const skies = [
   ['orion','M42','猎户座星云','Orion Nebula','https://esahubble.org/images/heic0601a/','NASA, ESA, M. Robberto (STScI/ESA) and the Hubble Space Telescope Orion Treasury Project Team']
 ]
 
+// Carry the same sky through to the document opened from a chapter.
+const pageSkies = { guide:'carina', changelog:'andromeda', privacy:'m57', terms:'horse', notFound:'orion' }
+
+export function documentSky({route, root}) {
+  const file = pageSkies[route]
+  if (!file) return ''
+  return `<div class="sky-art ready" data-galaxy="${file}"><img decoding="async" src="${root}assets/sky/${file}.jpg" alt=""></div>`
+}
+
 export function skyStop({lang,root},index,content) {
   const [file,number,cn,en]=skies[index]
-  return `<div class="sky-stop sky-${file}">
+  return `<div class="sky-stop sky-${file}" data-destination="${file}">
     <div class="sky-art" aria-hidden="true"><img loading="lazy" decoding="async" alt="" src="${root}assets/sky/${file}.jpg"></div>
     <div class="shell sky-label">
       <span class="sky-catalog">${number}</span><span>${lang==='zh'?cn:en}</span>

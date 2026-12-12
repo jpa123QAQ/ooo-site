@@ -60,6 +60,64 @@
   const flight=document.querySelector('[data-flight]')
   const orbit=document.querySelector('.orbital-map')
   const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+  // A single fixed sky spans the whole page. Reuse the chapter photos and let
+  // native scrolling move the article independently of the background.
+  const sky = stars.parentElement
+  const destinations = Array.from(document.querySelectorAll('.sky-stop'), section => {
+    const layer = section.querySelector('.sky-art')
+    const photo = layer.querySelector('img')
+    layer.dataset.galaxy = section.dataset.destination
+    layer.hidden = true
+    dust.before(layer)
+    const reveal = () => {
+      if (photo.naturalWidth) layer.classList.add('ready')
+    }
+    if (photo.complete) reveal()
+    else photo.addEventListener('load', reveal, {once:true})
+    return { section, layer, photo, start: 0, end: 0 }
+  })
+
+  function measureDestinations() {
+    let previousEnd = 0
+    for (const destination of destinations) {
+      const top = destination.section.getBoundingClientRect().top + scrollY
+      destination.end = Math.max(previousEnd + 1, top - height * 0.025)
+      destination.height = destination.section.offsetHeight
+      destination.start = Math.max(previousEnd, top - height * 0.94)
+      previousEnd = destination.end
+    }
+  }
+
+  function renderDestinations(position, still) {
+    if (!destinations.length) return 0
+    const first = destinations[0]
+    const departure = smooth((position - first.start) / (first.end - first.start))
+    sky.style.setProperty('--departure-fade', 1 - departure)
+    let passage = 0
+    for (const [index, destination] of destinations.entries()) {
+      const { start, end, layer, photo } = destination
+      const next = destinations[index + 1]
+      const nearby = position >= start - height && (!next || position <= next.end + height)
+      if (nearby && photo.loading === 'lazy') photo.loading = 'eager'
+      const entering = smooth((position - start) / (end - start))
+      const leaving = next ? smooth((position - next.start) / (next.end - next.start)) : 0
+      const intensity = entering * (1 - leaving)
+      if (intensity < 0.001) {
+        if (!layer.hidden) layer.hidden = true
+        continue
+      }
+      if (layer.hidden) layer.hidden = false
+      if (index > 0) passage = Math.max(passage, 4 * entering * (1 - entering))
+      // A region grows as we approach, drifting past the viewer on departure.
+      const finish = next ? next.start : end + destination.height
+      const drift = smooth((position - end) / Math.max(1, finish - end))
+      const distance = still ? 0 : entering * .09 + drift * .16 + leaving * .36
+      layer.style.opacity = intensity
+      layer.style.transform = 'scale(' + (1 + distance) + ')'
+    }
+    return passage
+  }
+
   // A logarithmic depth distribution keeps the vanishing point populated.
   const rays=Array.from({length:1680},()=>{
     const angle=random()*Math.PI*2
@@ -117,6 +175,7 @@
   document.body.classList.add('has-sky')
   let midpoint=1
   function geometry(){
+    measureDestinations()
     if(flight)midpoint=Math.max(220,flight.offsetTop+(flight.offsetHeight-height)*.5)
     request()
   }
@@ -131,6 +190,7 @@
     geometry()
   }
   let cameraY=scrollY, lastTime=0
+  let previousPass = -1
   function paint(now){
     frame=0
     const still=reduced.matches
@@ -143,10 +203,13 @@
     else cameraY+=(target-cameraY)*(1-Math.exp(-dt/72))
     const travel=still?0:cameraY/Math.max(height,620)
     const progress=travel && flight ? cameraY/midpoint : 0
-    const focus=smooth((progress-.12)/.83)*smooth((2.04-progress)/.94)
+    const crossing = renderDestinations(cameraY, still)
+    const launch = smooth((progress-.12)/.83)*smooth((2.04-progress)/.94)
+    const focus = Math.max(launch, crossing * .45)
     const shift=travel*.66
-    if(orbit){
-      const pass=smooth((progress-(width < 740 ? .32 : .15))/.86)
+    const pass = smooth((progress - (width < 740 ? .32 : .15)) / .86)
+    if (orbit && (pass !== previousPass || progress < .4)) {
+      previousPass = pass
       orbit.style.setProperty('--departure',pass*47+'%')
       orbit.style.setProperty('--lift-off',pass*(-17)+'%')
       flight.style.setProperty('--cue',1-smooth(progress*2.6))
@@ -194,13 +257,14 @@
       }
     }
     ctx.globalAlpha=1
-    tunnel(focus,progress*.72,cx,cy)
+    const light = Math.max(launch, crossing * boost * .72)
+    tunnel(light, progress * .72, cx, cy)
     if(!still && (boost>.014 || cameraY!==target)) request()
   }
   function request(){
     if(!frame && !document.hidden)frame=requestAnimationFrame(paint)
   }
-  window.addEventListener('scroll',()=>{if(!reduced.matches)request()},{passive:true})
+  window.addEventListener('scroll', request, {passive:true})
   document.addEventListener('visibilitychange',request)
   reduced.addEventListener('change',request)
   new ResizeObserver(resize).observe(stars)
@@ -208,6 +272,7 @@
     const observer=new ResizeObserver(geometry)
     observer.observe(document.querySelector('.hero'))
     observer.observe(flight)
+    for (const {section} of destinations) observer.observe(section)
   }
   resize()
   bake()

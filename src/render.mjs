@@ -1,4 +1,4 @@
-import { skyStop, credits } from './sky.mjs'
+import { skyStop, credits, documentSky } from './sky.mjs'
 import images from './images.json' with { type: 'json' }
 import { locales, platforms } from './content.mjs'
 import { guides } from './guide.mjs'
@@ -30,7 +30,7 @@ function footer({ t, home, sameRoute, config, route, lang }) {
   return `<footer class="footer"><div class="shell"><div class="footer-main"><div>${brand()}<p class="brand-tagline">${t.code==='zh-CN'?'时间流逝，对话留下。':'Time passes. Conversations remain.'}</p></div><nav aria-label="${e(t.nav.guide)}">
     <a href="${home}#download">${e(t.nav.download)}</a><a href="${sameRoute('guide')}">${e(t.nav.guide)}</a><a href="${sameRoute('changelog')}">${e(t.nav.changelog)}</a>
     <a href="${e(config.feedbackUrl ?? sameRoute('guide')+'#feedback')}">${e(t.footer.feedback)}</a><a href="${sameRoute('privacy')}">${e(t.footer.privacy)}</a><a href="${sameRoute('terms')}">${e(t.footer.terms)}</a>
-    ${config.github?.publicSource ? `<a href="${e(config.github.url)}">GitHub</a>` : ''}</nav></div>${route==='home'?credits({lang}):''}<div class="footer-legal"><span>Copyright © oOo</span><p>${e(t.footer.independent)}</p></div></div></footer>`
+    ${config.github?.publicSource ? `<a href="${e(config.github.url)}">GitHub</a>` : ''}</nav></div>${credits({lang})}<div class="footer-legal"><span>Copyright © oOo</span><p>${e(t.footer.independent)}</p></div></div></footer>`
 }
 
 function notFound({ t, home }) {
@@ -83,5 +83,5 @@ export function render(config, lang, route) {
   const fontPreload = route === 'home' ? `<link rel="preload" as="font" type="font/woff2" href="${root}assets/inter.woff2" crossorigin>` : ''
   return `<!doctype html>
 <html lang="${t.code}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#FAF9F7" data-scheme="light" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B0C10" data-scheme="dark" media="(prefers-color-scheme: dark)">${meta(params)}${fontPreload}<link rel="icon" href="${root}assets/favicon.ico" sizes="any"><script>try{document.documentElement.dataset.theme=localStorage.getItem('ooo-site-appearance')||'system'}catch{}</script><link rel="stylesheet" href="${root}styles.css"><link rel="stylesheet" href="${root}atlas.css"><link rel="stylesheet" href="${root}cosmos.css"><script defer src="${root}space.js"></script><script defer src="${root}theme.js"></script>${route === 'home' ? `<script defer src="${root}planet.js"></script><script defer src="${root}earth.js"></script><script defer src="${root}platform.js"></script><script defer src="${root}demo.js"></script>` : ''}<script defer src="${root}site.js"></script></head>
-<body class="${route==='home'?'observatory':'inner-page'}"><div class="cosmos" aria-hidden="true"><canvas class="nebula"></canvas><canvas class="stars"></canvas></div><a class="skip" href="#main">${e(t.skip)}</a>${nav(params)}<main id="main" tabindex="-1">${bodies[route]()}</main>${footer(params)}${gallery}<script type="application/json" id="site-data">${jsonForScript(client)}</script></body></html>`
+<body class="${route==='home'?'observatory':'inner-page'}"><div class="cosmos" aria-hidden="true">${documentSky(params)}<canvas class="nebula"></canvas><canvas class="stars"></canvas></div><a class="skip" href="#main">${e(t.skip)}</a>${nav(params)}<main id="main" tabindex="-1">${bodies[route]()}</main>${footer(params)}${gallery}<script type="application/json" id="site-data">${jsonForScript(client)}</script></body></html>`
 }

@@ -240,9 +240,20 @@ try {
     const backgrounds=page.locator('.sky-art img')
     assert.equal(await backgrounds.count(),7)
     assert.equal(new Set(await backgrounds.evaluateAll(images=>images.map(img=>img.src))).size,7)
-    for(const element of await backgrounds.all()) {
-      await element.evaluate(img=>img.scrollIntoView({behavior:'instant'}))
-      await verifyImage(element)
+    const stops = page.locator('.sky-stop')
+    for (const index of [0,1,2,3,4,5,6,3,0]) {
+      const stop = stops.nth(index)
+      await stop.evaluate(section => section.scrollIntoView({behavior:'instant'}))
+      const galaxy = await stop.getAttribute('data-destination')
+      const layer = page.locator('.cosmos [data-galaxy="'+galaxy+'"]')
+      await layer.waitFor({state:'visible'})
+      await verifyImage(layer.locator('img'))
+      await page.waitForFunction(name => {
+        const layer = document.querySelector('.cosmos [data-galaxy="'+name+'"]')
+        return Number(layer.style.opacity) > .95
+      },galaxy)
+      const bounds = await layer.boundingBox()
+      assert.ok(bounds.width>=1280 && bounds.height>=800)
     }
     await page.locator('.sky-credits summary').click()
     assert.equal(await page.locator('.sky-credits li').count(),10)
