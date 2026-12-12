@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { copyFile, cp, mkdir, stat, writeFile } from 'node:fs/promises'
+import { readFile, copyFile, cp, mkdir, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readConfig } from './config.mjs'
@@ -24,6 +24,12 @@ async function hashFile(file) {
 
 await mkdir(downloads, { recursive: true })
 await cp(path.join(project, 'public'), dist, { recursive: true })
+// file:// previews cannot sample raw image pixels across opaque file origins.
+const [earth, night] = await Promise.all(['earth-blue-marble.jpg','earth-night.jpg'].map(file =>
+  readFile(path.join(dist, 'assets', file))
+))
+await writeFile(path.join(dist,'assets/earth-file.js'), `document.currentScript.texture="data:image/jpeg;base64,${earth.toString('base64')}"
+document.currentScript.night="data:image/jpeg;base64,${night.toString('base64')}"`)
 for (const release of config.releases) {
   for (const artifact of Object.values(release.artifacts)) {
     if (!artifact.local || htmlOnly) continue

@@ -1,4 +1,4 @@
-// Orthographic globe. Only redraw when the requested viewpoint changes.
+// The viewpoint stays local. Keep the selected region centred while location is active.
 (() => {
   const map = document.querySelector('[data-earth]')
   const atlas = document.querySelector('[data-echo-stage]')
@@ -10,7 +10,14 @@
   const text = (cn,en) => zh ? cn : en
   const button = locate.querySelector('span')
   const original = button.textContent
-  let texture
+  const spin = document.querySelector('[data-spin]')
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let playing = !motion.matches && !navigator.connection?.saveData
+  let paint
+  let viewpoint
+  let visible = false
+  let lastFrame = 0
+  let timer = 0
   let pending = false
   let located = false
   const localView = () => {
@@ -25,44 +32,68 @@
     }
     return zones[Intl.DateTimeFormat().resolvedOptions().timeZone] || [22,-new Date().getTimezoneOffset()/4]
   }
-  function project(latitude,longitude) {
-    const {data,width,height} = texture
-    const ctx = map.getContext('2d')
-    const size = map.width
-    const image = ctx.createImageData(size,size)
-    const pixels=image.data
-    const sin=Math.sin(latitude*radians), cos=Math.cos(latitude*radians)
-    // Rotate the visible hemisphere in world space before sampling the map.
-    for (let row=0;row<size;row++) {
-      const y=1-(2*row+1)/size
-      for (let col=0;col<size;col++) {
-        const x=(2*col+1)/size-1
-        const depth=1-x*x-y*y
-        if(depth<=0) continue
-        const z=Math.sqrt(depth)
-        const lat=Math.asin(Math.max(-1,Math.min(1,y*cos+z*sin)))
-        const lon=longitude*radians+Math.atan2(x,z*cos-y*sin)
-        const u=(width*(1.5+lon/(2*Math.PI)))%width
-        const v=Math.min(height-1,Math.max(0,height*(.5-lat/Math.PI)))
-        const i=4*((v|0)*width+(u|0)), j=4*(row*size+col)
-        const light=Math.max(0,Math.min(1,-.62*x+.52*y+.59*z))
-        const haze=(1-z)**3
-        const day=.11+.96*Math.sqrt(light)
-        const luminance=.30*data[i]+.55*data[i+1]+.15*data[i+2]
-        const mist=(.1+light)*haze
-        pixels[j]=4+day*(.52*data[i]+.41*luminance)+mist*148
-        pixels[j+1]=12+day*(.59*data[i+1]+.40*luminance)+mist*201
-        pixels[j+2]=25+day*(.75*data[i+2]+.26*luminance+18)+mist*260
-        pixels[j+3]=255
-      }
-    }
-    ctx.putImageData(image,0,0)
-    atlas.classList.add('textured')
+  function updateControl() {
+    spin.hidden = located || motion.matches
+    spin.classList.toggle('playing', playing)
+    spin.querySelector('[data-spin-label]').textContent = playing
+      ? text('暂停自转', 'Pause rotation') : text('开启自转', 'Rotate globe')
   }
+
+  function draw(time) {
+    if (!paint || !viewpoint) return
+    const rotating = playing && !located && !motion.matches
+    if (rotating && lastFrame) {
+      const elapsed = Math.min(120, time - lastFrame)
+      viewpoint[1] = (viewpoint[1] + elapsed * 0.003) % 360
+    }
+    lastFrame = time
+    paint(viewpoint[0], viewpoint[1], Date.now())
+    atlas.classList.add('textured')
+    schedule()
+  }
+
+  function schedule() {
+    clearTimeout(timer)
+    if (!paint || !visible || document.hidden) {
+      lastFrame = 0
+      return
+    }
+    const rotating = playing && !located && !motion.matches
+    const delay = rotating ? 34 : 60020 - Date.now() % 60000
+    timer = setTimeout(() => draw(performance.now()), delay)
+  }
+
+  function changeView(coords) {
+    viewpoint = coords
+    lastFrame = 0
+    updateControl()
+    draw(performance.now())
+  }
+
+  spin.addEventListener('click', () => {
+    playing = !playing
+    lastFrame = 0
+    updateControl()
+    schedule()
+  })
+  motion.addEventListener('change', () => {
+    updateControl()
+    schedule()
+  })
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    if (visible) draw(performance.now())
+    else schedule()
+  }).observe(atlas)
+  document.addEventListener('visibilitychange', () => {
+    if (visible && !document.hidden) draw(performance.now())
+    else schedule()
+  })
+
   function reset(){
     located=false
     atlas.classList.remove('located')
-    project(...localView())
+    changeView(localView())
     button.textContent=original
     status.textContent=text('时区视角 · 授权后仅在本页显示大致位置','Time zone view · Location stays on this page')
   }
@@ -86,8 +117,8 @@
       navigator.geolocation.getCurrentPosition(({coords})=>{
         finish()
         const coarse = n=>Math.round(n*10)/10
-        project(coarse(coords.latitude),coarse(coords.longitude))
         located=true
+        changeView([coarse(coords.latitude),coarse(coords.longitude)])
         atlas.classList.add('located')
         button.textContent=text('重置视角','Reset view')
         status.textContent=text('中心亮点为你所在的大致区域 · 仅本页可见','Centre dot · Approximate location on this page only')
@@ -95,28 +126,37 @@
     } catch { failed() }
   }
   async function load(){
-    const img = new Image()
-    if(location.protocol==='file:'){
-      const script=document.createElement('script')
-      script.src=new URL('earth-file.js',asset)
-      await new Promise((resolve,reject)=>{
-        script.onload=resolve
-        script.onerror=reject
+    let daySource = new URL('earth-blue-marble.jpg',asset)
+    let nightSource = new URL('earth-night.jpg',asset)
+    if (location.protocol === 'file:') {
+      const script = document.createElement('script')
+      script.src = new URL('earth-file.js',asset)
+      await new Promise((resolve,reject) => {
+        script.onload = resolve
+        script.onerror = reject
         document.head.append(script)
       })
-      img.src=script.texture
+      daySource = script.texture
+      nightSource = script.night
       script.remove()
-    } else img.src=new URL('earth-blue-marble.jpg',asset)
-    await img.decode()
-    const surface=document.createElement('canvas')
-    const mobile=matchMedia('(max-width:720px)').matches
-    surface.width=mobile?1024:2048
-    surface.height=surface.width/2
-    if(mobile) map.width=map.height=460
-    const ctx=surface.getContext('2d')
-    ctx.drawImage(img,0,0,surface.width,surface.height)
-    texture=ctx.getImageData(0,0,surface.width,surface.height)
-    surface.width=0
+    }
+    const small = matchMedia('(max-width:720px)').matches || navigator.connection?.saveData
+    map.width = map.height = small ? 360 : 560
+    async function pixels(source) {
+      const img = new Image()
+      img.src = source
+      await img.decode()
+      const surface = document.createElement('canvas')
+      surface.width = small ? 1024 : 2048
+      surface.height = surface.width / 2
+      const ctx = surface.getContext('2d')
+      ctx.drawImage(img, 0, 0, surface.width, surface.height)
+      const data = ctx.getImageData(0, 0, surface.width, surface.height)
+      surface.width = 0
+      return data
+    }
+    const [day, night] = await Promise.all([pixels(daySource), pixels(nightSource).catch(() => null)])
+    paint = globalThis.oooPlanet.createGlobe(map, day, night)
     reset()
     if (!navigator.geolocation || !isSecureContext) {
       status.textContent=text('时区视角 · 当前环境不支持定位','Time zone view · Location unavailable')

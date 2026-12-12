@@ -9,6 +9,78 @@
   "localArtifactDirectory": "..",
   "releases": [
     {
+      "version": "0.9.0-rc.26",
+      "publishedAt": "2026-12-12T15:50:42Z",
+      "channel": "candidate",
+      "tag": "v0.9.0-rc.26",
+      "artifacts": {
+        "windows-x64": {
+          "name": "oOo-0.9.0-rc.26-Setup.exe",
+          "bytes": 385936896,
+          "sha256": "5282ba37de1804d458f4ffa835a0df5531e64aa3bbac831873514d9fad4cb2a6",
+          "signatureStatus": "unsigned",
+          "requirements": {
+            "zh-CN": "Windows 10 或 11，x64",
+            "en": "Windows 10 or 11, x64"
+          },
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.26/oOo-0.9.0-rc.26-Setup.exe"
+        },
+        "source": {
+          "name": "oOo-0.9.0-rc.26-source.zip",
+          "bytes": 59250065,
+          "sha256": "d1667e3965663c52f289865f8d7b4a678b8423fef2dc5aac3e8ff077dbff23b7",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.26/oOo-0.9.0-rc.26-source.zip"
+        },
+        "portable": {
+          "name": "oOo-0.9.0-rc.26-Portable.zip",
+          "bytes": 385685992,
+          "sha256": "db89d953fb2d8a0480eaf28241832a74593740db12d28599339a52a4f6c0cf2d",
+          "access": "public",
+          "localFile": false,
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.26/oOo-0.9.0-rc.26-Portable.zip"
+        }
+      },
+      "advisories": [
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "cve": "CVE-2026-144291",
+          "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+          "package": "glob",
+          "installed": "7.2.3",
+          "patched": "14.0.6",
+          "severity": "moderate",
+          "status": "open",
+          "chain": [
+            "exceljs",
+            "unzipper",
+            "fstream",
+            "rimraf",
+            "glob"
+          ]
+        }
+      ],
+      "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.26",
+      "published": true,
+      "notes": {
+        "zh": {
+          "now": "优化聊天导出、情感分析与 AI 模拟。",
+          "better": "细化首页、任务搜索、侧栏和 AI 输入框，语音导出优先使用已有转写。",
+          "fix": "修复并发导出时快照占用、模型输出截断和会话备注缺失。",
+          "known": "安装包未数字签名。真实微信发送取决于客户端可提供的操作控件。",
+          "advisory": "Excel 旧解压依赖有一项中危通告。"
+        },
+        "en": {
+          "now": "Improved exports, conversation analysis and AI simulations.",
+          "better": "Refined home, task search, sidebar and AI composer. Voice exports reuse existing transcripts.",
+          "fix": "Resolved snapshot contention during exports, incomplete model responses and missing chat notes.",
+          "known": "The installer is unsigned. WeChat sending depends on the controls exposed by the desktop client.",
+          "advisory": "A moderate advisory remains in a legacy Excel extraction dependency."
+        }
+      }
+    },
+    {
       "version": "0.9.0-rc.25",
       "publishedAt": "2026-12-05T14:29:58Z",
       "channel": "candidate",

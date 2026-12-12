@@ -263,6 +263,15 @@
     })
     update()
     return {
+      revisit(day) {
+        if (!days.includes(day)) return
+        contact = 'fern'
+        tab = 'chat'
+        search.value = ''
+        dates.value = day
+        update()
+        dates.focus({preventScroll:true})
+      },
       show(nextTab) {
         tab = nextTab
         update()

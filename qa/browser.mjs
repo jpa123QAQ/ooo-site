@@ -125,7 +125,7 @@ async function inspectViewports() {
               images:images.length, hero:hero?.naturalWidth ?? null, headline:Boolean(document.querySelector('h1')), lang:root.lang,
               cta:cta ? {width:cta.width, height:cta.height, bottom:cta.bottom} : null }
           })
-          const expected = colorScheme === 'light' ? 'rgb(245, 246, 248)' : 'rgb(8, 10, 15)'
+          const expected = colorScheme === 'light' ? 'rgb(250, 249, 247)' : 'rgb(11, 12, 16)'
           const success = response.status()===200 && result.headline && result.overflow<=0 && result.heroOverflow<=1 && result.bg===expected &&
             result.lang === (route.startsWith('en/') ? 'en' : 'zh-CN') && width-result.navRight>=16 && width-result.navRight<=34 && result.navWidth===48 && result.menuClosed &&
             !(mobile && result.platformStatus && /浏览器报告为 Windows x64|Your browser reports Windows x64/u.test(result.platformStatus)) &&
@@ -143,19 +143,159 @@ async function inspectViewports() {
 }
 
 try {
+  await check('globe projects both hemispheres, resets locally and never transmits location', () => session({
+    permissions:['geolocation'],geolocation:{latitude:-33.87,longitude:151.21},timezoneId:'Asia/Shanghai'
+  },async (page,context) => {
+    const requests=[]
+    page.on('request',r=>requests.push(r.url()))
+    await page.goto(remote.url)
+    await page.waitForSelector('.atlas.textured.located')
+    const globe = () => page.locator('[data-earth]').evaluate(canvas => canvas.toDataURL('image/jpeg',.35))
+    const south=await globe()
+    await page.locator('[data-locate]').click()
+    const initial=await globe()
+    assert.ok(initial!==south)
+    await context.setGeolocation({latitude:51.5,longitude:-.12})
+    await page.locator('[data-locate]').click()
+    await page.waitForSelector('.atlas.located')
+    const north=await globe()
+    assert.ok(north!==south && north!==initial)
+    assert.ok(requests.every(url=>url.startsWith(remote.url)&&!new URL(url).search))
+    assert.ok(!await page.evaluate(()=>/151\.2|51\.5|33\.9/.test(JSON.stringify([localStorage,sessionStorage]))))
+  }))
+
+  await check('globe on mobile without permission and reduced motion', () => session({
+    permissions:[],viewport:{width:320,height:844}
+  },async page => {
+    await page.goto(remote.url+'en/')
+    await page.waitForSelector('.atlas.textured')
+    await page.locator('[data-locate]').click()
+    await page.waitForFunction(()=>document.querySelector('#earth-status').textContent.includes('denied'))
+    assert.equal(await page.locator('.atlas.located').count(),0)
+    const sky = () => page.locator('.stars').evaluate(canvas=>canvas.toDataURL())
+    const first=await sky()
+    await page.evaluate(()=>window.scrollTo(0,590))
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+    assert.ok((await sky())===first)
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    await page.evaluate(()=>window.scrollTo({top:890,behavior:'instant'}))
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+    assert.ok((await sky())!==first)
+  }))
+
+  await check('offline file preview uses a local globe texture', () => session({},async page => {
+    await page.goto(new URL('../dist-remote/index.html',import.meta.url).href)
+    await page.waitForSelector('.atlas.textured')
+    assert.ok(await page.locator('[data-earth]').evaluate(c=>c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]===255))
+  }))
+
+  await check('texture failure leaves demo date links working', () => session({},async page => {
+    await page.route('**/earth-blue-marble.jpg',route=>route.abort())
+    await page.goto(remote.url+'en/')
+    await page.waitForFunction(()=>document.querySelector('#earth-status').textContent.includes('unavailable'))
+    await page.locator('.mark-0').click()
+    assert.equal(await page.inputValue('[data-demo-date]'),'2026-05-08')
+  }))
+
+  await check('rotation, pause, changing sunlight and reduced motion', () => session({
+    timezoneId:'Asia/Shanghai', reducedMotion:'no-preference', viewport:{width:390,height:844}
+  }, async page => {
+    await page.clock.setFixedTime(new Date('2026-12-12T04:00:00Z'))
+    await page.goto(remote.url)
+    await page.waitForSelector('.atlas.textured')
+    const control = page.locator('[data-spin]')
+    const globe = () => page.locator('[data-earth]').evaluate(c => c.toDataURL())
+    const first = await globe()
+    await page.waitForTimeout(250)
+    assert.ok(first !== await globe())
+    await control.click()
+    const paused = await globe()
+    await page.waitForTimeout(160)
+    assert.ok(paused === await globe())
+    const brightness = () => page.locator('[data-earth]').evaluate(canvas => {
+      const size = Math.floor(canvas.width / 2)
+      const sample = canvas.getContext('2d').getImageData(size/2,size/2,size,size).data
+      let total = 0
+      for (let i=0; i<sample.length; i+=4) total += sample[i+1]
+      return total / (size*size)
+    })
+    const daylight = await brightness()
+    await page.clock.setFixedTime(new Date('2026-12-12T16:00:00Z'))
+    await control.click()
+    await page.waitForTimeout(250)
+    assert.ok(daylight > 1.5 * await brightness())
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await control.waitFor({state:'hidden'})
+    const still = await globe()
+    await page.waitForTimeout(180)
+    assert.ok(still === await globe())
+  }))
+
+  await check('continuous flight, seven local astronomy images and linked credits', () => session({
+    reducedMotion:'no-preference',viewport:{width:1280,height:800}
+  }, async page => {
+    await page.goto(remote.url)
+    await page.waitForSelector('.atlas.textured')
+    assert.ok(await page.locator('.flight').isVisible())
+    const backgrounds=page.locator('.sky-art img')
+    assert.equal(await backgrounds.count(),7)
+    assert.equal(new Set(await backgrounds.evaluateAll(images=>images.map(img=>img.src))).size,7)
+    for(const element of await backgrounds.all()) {
+      await element.evaluate(img=>img.scrollIntoView({behavior:'instant'}))
+      await verifyImage(element)
+    }
+    await page.locator('.sky-credits summary').click()
+    assert.equal(await page.locator('.sky-credits li').count(),10)
+    await page.emulateMedia({reducedMotion:'reduce'})
+    assert.equal(await page.locator('.flight').isVisible(),false)
+  }))
+
   await check('all 12 pages at nine widths in both themes',inspectViewports)
+
+  for (const colorScheme of modes) {
+    await check('key foreground contrast against base colors in '+colorScheme,() => session({colorScheme},async page => {
+      await page.goto(remote.url)
+      const contrast = async () => page.evaluate(() => {
+        const css = selector => getComputedStyle(document.querySelector(selector))
+        const luma = rgb => {
+          const channels = rgb.match(/[0-9.]+/g).map(Number)
+          if (channels.length !== 3) throw Error('Expected an opaque color: '+rgb)
+          const [r,g,b] = channels.map(n => n/255).map(x => x <= .04045 ? x/12.92 : ((x+.055)/1.055)**2.4)
+          return .2126*r + .7152*g + .0722*b
+        }
+        const measure = (text,surface) => {
+          const a=luma(css(text).color), b=luma(css(surface).backgroundColor)
+          return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)
+        }
+        return Object.fromEntries([
+          ['.hero h1','.cosmos'],['.hero-description','.cosmos'],['.hero-explore','.cosmos'],
+          ['.hero .version-line','.cosmos'],['.hero-actions .btn-primary','.hero-actions .btn-primary'],
+          ['.showcase-controls button[aria-pressed=true]','.showcase-controls button[aria-pressed=true]'],
+          ['.download-actions .btn-primary','.download-actions .btn-primary']
+        ].map(([text,surface]) => [text,measure(text,surface)]))
+      })
+      const ratios = await contrast()
+      await page.locator('.hero-actions .btn-primary').hover()
+      await page.waitForFunction(() => !document.querySelector('.hero-actions .btn-primary').getAnimations().length)
+      ratios.hover = (await contrast())['.hero-actions .btn-primary']
+      for (const [key,ratio] of Object.entries(ratios)) assert.ok(ratio >= 4.5,key+' contrast '+ratio)
+      return ratios
+    }))
+  }
 
   await check('system theme, explicit override, storage and language-route preservation',() => session({colorScheme:'light'},async page => {
     await page.goto(remote.url+'guide/#checksum')
     const theme = page.locator('[data-theme-control]')
     assert.equal(await theme.inputValue(),'system')
     const background = () => page.locator('body').evaluate(body=>getComputedStyle(body).backgroundColor)
-    assert.equal(await background(),'rgb(245, 246, 248)')
+    assert.equal(await background(),'rgb(250, 249, 247)')
     await page.emulateMedia({colorScheme:'dark'})
-    assert.equal(await background(),'rgb(8, 10, 15)')
+    assert.equal(await background(),'rgb(11, 12, 16)')
     await page.locator('.nav-toggle').click()
     await theme.selectOption('light')
-    assert.equal(await background(),'rgb(245, 246, 248)')
+    const chromeColor = () => page.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]')].filter(meta => matchMedia(meta.media).matches).map(meta => meta.content))
+    assert.deepEqual(await chromeColor(),['#FAF9F7'])
+    assert.equal(await background(),'rgb(250, 249, 247)')
     await page.reload()
     assert.equal(await theme.inputValue(),'light')
     await page.locator('.nav-toggle').click()
@@ -164,7 +304,8 @@ try {
     assert.equal(await theme.inputValue(),'light')
     await page.locator('.nav-toggle').click()
     await theme.selectOption('system')
-    assert.equal(await background(),'rgb(8, 10, 15)')
+    assert.deepEqual(await chromeColor(),['#0B0C10'])
+    assert.equal(await background(),'rgb(11, 12, 16)')
   }))
 
   await check('hamburger menu, keyboard focus, vertical controls, navigation and FAQ',() => session({viewport:{width:320,height:812}},async page => {
@@ -206,6 +347,28 @@ try {
     await page.locator('#faq h2').click()
     assert.equal(await menu.getAttribute('open'),null)
   }))
+
+  for (const [width, route] of [[1440,''],[320,'en/']]) {
+    await check('atlas date shortcuts, filtered chat and reset at '+width,() => session({viewport:{width,height:844}},async page => {
+      await page.goto(remote.url+route)
+      for (const [day,count] of [['08',2],['11',1]]) {
+        const date = '2026-05-'+day
+        const link = page.locator('[data-atlas-date="'+date+'"]')
+        if (width === 1440) await link.press('Enter')
+        else await link.click()
+        await page.waitForURL(remote.url+route+'#preview')
+        assert.equal(await page.inputValue('[data-demo-date]'),date)
+        assert.equal(await page.inputValue('[data-demo-contact-picker]'),'fern')
+        const bubbles = page.locator('#demo-panel .demo-bubble')
+        assert.equal(await bubbles.count(),count)
+        assert.ok((await link.getAttribute('aria-label')).includes(await bubbles.first().innerText()))
+        await page.locator('[data-demo-search]').fill('old search')
+      }
+      await page.locator('[data-demo-reset]').click()
+      assert.equal(await page.inputValue('[data-demo-date]'),'')
+      assert.equal(await page.locator('#demo-panel .demo-message').count(),11)
+    }))
+  }
 
   await check('demo search, highlights, keyboard, results, filters, timeline, metrics and reset',() => session({},async page => {
     await page.goto(remote.url)
@@ -371,7 +534,9 @@ try {
     await page.locator('[data-release-channel]').selectOption('candidate')
     await page.locator('[data-release-search]').fill('v0.9.0-rc.25')
     assert.equal(await page.locator('[data-release-version]:visible').count(),1)
-    assert.ok(await page.locator('#security a[href$="GHSA-c6wh-w8c3-cv3g"]').isVisible())
+    const notices = page.locator('#security a[href$="GHSA-c6wh-w8c3-cv3g"]')
+    assert.equal(await notices.count(),config.releases.filter(release=>release.advisories?.some(a=>a.id==='GHSA-c6wh-w8c3-cv3g')).length)
+    assert.ok(await notices.first().isVisible())
     await page.locator('[data-release-search]').fill('')
     assert.equal(await page.locator('[data-release-version]:visible').count(),config.releases.length)
   }))

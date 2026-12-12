@@ -65,7 +65,8 @@ for (const { source,html } of pages.values()) {
   for (const value of new Set(urls)) await verifyLink(value,source)
 }
 
-const styles = await readFile(path.join(root,'styles.css'),'utf8')
+for (const asset of ['earth-blue-marble.jpg','earth-night.jpg','earth-file.js']) await verifyLink('assets/'+asset,base)
+const styles = (await Promise.all(['styles.css','atlas.css','cosmos.css'].map(name=>readFile(path.join(root,name),'utf8')))).join('\n')
 for (const [,asset] of styles.matchAll(/url\(['"]?([^)'"\s]+)['"]?\)/gu)) await verifyLink(asset,base)
 const sitemap = await readFile(path.join(root,'sitemap.xml'),'utf8')
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map(match=>match[1])

@@ -2,9 +2,19 @@
 body{isolation:isolate}
 .cosmos{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;background:#060913}
 .cosmos canvas{position:absolute;display:block}
-.nebula{inset:-5% auto auto -4%;width:118%;height:121%;opacity:.92}
+.nebula{inset:-5% auto auto -4%;width:118%;height:121%;opacity:.58}
+.cosmos::before{
+  content:"";
+  position:absolute;
+  inset:-34% -28%;
+  background:url("assets/milky-way.webp") center / cover no-repeat;
+  transform:rotate(-24deg);
+  mask-image:radial-gradient(ellipse closest-side,#000 70%,transparent);
+  opacity:.88;
+}
+.cosmos .nebula{mix-blend-mode:screen}
 .stars{inset:0;width:100%;height:100%}
-.cosmos::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#050711a8,transparent 73%)}
+.cosmos::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#030610e8 0%,#02051291 36%,#01051420 80%)}
 .inner-page .cosmos{opacity:light-dark(.075,.58)}
 .observatory .hero,.observatory .nav-frame:not(.is-scrolled) :is(.site-brand,.nav-toggle),.observatory .showcase {
   color-scheme:dark;color:#f5f7ff;
@@ -110,9 +120,7 @@ body{isolation:isolate}
 .sky-pillar .sky-art img{object-position:50% 26%}
 .sky-horse .sky-art img{object-position:50% 21%}
 .sky-label{display:flex;align-items:center;gap:14px;color:#e3ebfa;font-size:13px;letter-spacing:.085em;text-shadow:0 1px 6px #070b18}
-.sky-index,.sky-catalog{font:500 12px/1.6 Inter,system-ui;letter-spacing:.13em;font-variant-numeric:tabular-nums}
-.sky-index{color:#b4c8ed;display:flex;align-items:center;gap:14px}
-.sky-index::after{content:'';width:44px;height:1px;background:linear-gradient(90deg,#c9dfff9e,#c9dfff33)}
+.sky-catalog{color:#b8d3ff;font:500 12px/1.6 Inter,system-ui;letter-spacing:.13em;font-variant-numeric:tabular-nums}
 .sky-stop :is(.section-heading,.privacy-block,.section.faq,#changelog) {
   color-scheme:dark;--ink:#f5f7ff;--muted:#c2cfe2;--accent:#bdd6ff;--line:#c8d5ff38;
   color:var(--ink);text-shadow:0 1px 10px #040813
@@ -164,10 +172,54 @@ body{isolation:isolate}
  .sky-art img{width:100%;mask-image:linear-gradient(90deg,#0009,#000 65%)}
  .sky-art::after{background:linear-gradient(0deg,#070b19 10%,#070b19c9 41%,transparent 85%)}
  .sky-label{gap:10px;font-size:12px;letter-spacing:.025em}
- .sky-index,.sky-catalog{font-size:11px}
- .sky-index::after{width:22px}
+ .sky-catalog{font-size:11px}
  .sky-stop .section{padding-top:14px}
  .sky-stop .showcase-bar{padding-top:15px}
  .sky-stop .faq>div:last-child{border-radius:18px}
 }
 @media(prefers-reduced-motion:reduce){.sky-whirl{--rise:96px}}
+
+/* Atmospheric scattering is confined to the silhouette of the textured globe. */
+.limb-glow{position:relative;width:100%;height:100%}
+.limb-glow::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:radial-gradient(circle at center, transparent 68%,#3473de0d 84%,#639ef835 95%,#afe4ff85 99%,#f9ffffcc);
+}
+.earth-map canvas{box-shadow:0 0 2px 1px #afdbffa8,0 0 14px #518fff77,0 0 78px #3473e950}
+.atlas figcaption{gap:16px}
+.atlas .rotation{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  gap:9px;
+  background:transparent;
+  order:2;
+  color:#d5e6ff;
+  padding:0 4px;
+  font-size:13px;
+}
+.rotation:hover{color:white}
+.spin-glyph{display:block;width:0;height:0;border:5px solid transparent;border-left:8px solid currentColor;border-right:0}
+.playing .spin-glyph{width:8px;height:11px;border:solid currentColor;border-width:0 2px}
+.hero-content{min-height:min(76svh,830px)}
+.atlas .location-status{color:#afbed6}
+@media(max-width:960px){
+  .atlas figcaption{margin-inline:0;gap:10px;flex-wrap:wrap;justify-content:center}
+  .atlas .rotation{font-size:12px}
+  .location-status{text-align:center;margin-inline:0}
+}
+@media(max-width:720px){
+  .hero-content{min-height:auto}
+  .cosmos::before{inset:-30% -57%;transform:rotate(-31deg);opacity:.63}
+  .atlas figcaption{gap:0 12px}
+  .atlas figcaption::before{min-width:0}
+  .atlas-note{font-size:10px}
+}
+@media(max-width:374px){
+  .atlas figcaption::before{display:none}
+  .atlas figcaption{gap:0 7px}
+}
