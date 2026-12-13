@@ -9,6 +9,79 @@
   "localArtifactDirectory": "..",
   "releases": [
     {
+      "version": "0.9.0-rc.27",
+      "publishedAt": "2026-12-13T09:14:35Z",
+      "channel": "candidate",
+      "tag": "v0.9.0-rc.27",
+      "artifacts": {
+        "windows-x64": {
+          "name": "oOo-0.9.0-rc.27-Setup.exe",
+          "bytes": 389765632,
+          "sha256": "d60850ff29385296fe01efaf7e2986433ae7cb3b476b7778a00b320003c3fb82",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.27/oOo-0.9.0-rc.27-Setup.exe",
+          "signatureStatus": "unsigned",
+          "requirements": {
+            "zh-CN": "Windows 10 或 11，x64",
+            "en": "Windows 10 or 11, x64"
+          }
+        },
+        "source": {
+          "name": "oOo-0.9.0-rc.27-source.zip",
+          "bytes": 61277059,
+          "sha256": "911be097b7823544e15ad84efbcedbe4366023a0de835177fd8f7b9e03baf9d4",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.27/oOo-0.9.0-rc.27-source.zip",
+          "localFile": false
+        },
+        "portable": {
+          "name": "oOo-0.9.0-rc.27-Portable.zip",
+          "bytes": 388917545,
+          "sha256": "cd17883713cb6dfbf53e768fd41dc02850c13eb913f89d9e43f2e9134568a045",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.27/oOo-0.9.0-rc.27-Portable.zip",
+          "localFile": false
+        }
+      },
+      "advisories": [
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "cve": "CVE-2026-144291",
+          "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+          "package": "glob",
+          "installed": "7.2.3",
+          "patched": "14.0.6",
+          "severity": "moderate",
+          "status": "open",
+          "chain": [
+            "exceljs",
+            "unzipper",
+            "fstream",
+            "rimraf",
+            "glob"
+          ]
+        }
+      ],
+      "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.27",
+      "published": true,
+      "notes": {
+        "zh": {
+          "now": "默认首页加入实时渲染的黑洞，可切换仙女座星系和船底座星云。",
+          "better": "统一深浅色模式下的侧栏、任务选择、聊天和 AI 助手。安装向导与启动界面加入星空动画。",
+          "fix": "修复通知关闭按钮失效和默认主题配色不一致。部分微信版本可通过本机文字识别核对当前会话并发送文字。",
+          "known": "安装包未数字签名。兼容发送需先在微信打开目标会话，仅支持可核对的单行文字。无 WebGL 2 或开启减少动态效果时，黑洞使用静态画面。",
+          "advisory": "Excel 旧解压依赖有一项中危通告。"
+        },
+        "en": {
+          "now": "The default home screen adds a live-rendered black hole with views of Andromeda and the Carina Nebula.",
+          "better": "Updated the sidebar, task launcher, chat and AI assistant in light and dark modes. The installer and splash screen now take you through a starfield.",
+          "fix": "Fixed unresponsive notification close buttons and color mismatches. Local text recognition supports sending text on some Weixin clients.",
+          "known": "The installer is unsigned. The fallback sender requires an open, matching Weixin chat and verifiable single-line text. The black hole uses a still image when WebGL 2 is unavailable or reduced motion is enabled.",
+          "advisory": "A moderate advisory remains in a legacy Excel extraction dependency."
+        }
+      }
+    },
+    {
       "version": "0.9.0-rc.26",
       "publishedAt": "2026-12-12T15:50:42Z",
       "channel": "candidate",

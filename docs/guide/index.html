@@ -22,13 +22,13 @@
     
     <section id="checksum" class="guide-subsection" tabindex="-1" data-guide-section data-guide-title="核对 SHA-256"><h3>核对 SHA-256</h3><p>计算文件的 SHA-256，与下载中心公布的完整值逐字比较。两者一致表示文件与发布清单相符。校验值是完整性检查，不提供签名或安全认证。</p>
     
-    <div class="code-block"><div><button type="button" class="copy-btn" data-copy="Get-FileHash -Algorithm SHA256 -LiteralPath &quot;.\oOo-0.9.0-rc.26-Setup.exe&quot;" data-copy-kind="command">复制命令</button></div><pre><code tabindex="0" data-copy-value>Get-FileHash -Algorithm SHA256 -LiteralPath &quot;.\oOo-0.9.0-rc.26-Setup.exe&quot;</code></pre></div><a class="text-link" href="../index.html#download">下载中心<svg class="ui-icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    <div class="code-block"><div><button type="button" class="copy-btn" data-copy="Get-FileHash -Algorithm SHA256 -LiteralPath &quot;.\oOo-0.9.0-rc.27-Setup.exe&quot;" data-copy-kind="command">复制命令</button></div><pre><code tabindex="0" data-copy-value>Get-FileHash -Algorithm SHA256 -LiteralPath &quot;.\oOo-0.9.0-rc.27-Setup.exe&quot;</code></pre></div><a class="text-link" href="../index.html#download">下载中心<svg class="ui-icon " aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
     
     
     
     </section><section id="signature" class="guide-subsection" tabindex="-1" data-guide-section data-guide-title="查看数字签名"><h3>查看数字签名</h3><p>当前安装包的数字签名状态：未签名。请按你所在环境的安全策略处理未知发布者或系统阻止提示。</p>
     
-    <div class="code-block"><div><button type="button" class="copy-btn" data-copy="Get-AuthenticodeSignature -LiteralPath &quot;.\oOo-0.9.0-rc.26-Setup.exe&quot; | Select-Object Status" data-copy-kind="command">复制命令</button></div><pre><code tabindex="0" data-copy-value>Get-AuthenticodeSignature -LiteralPath &quot;.\oOo-0.9.0-rc.26-Setup.exe&quot; | Select-Object Status</code></pre></div>
+    <div class="code-block"><div><button type="button" class="copy-btn" data-copy="Get-AuthenticodeSignature -LiteralPath &quot;.\oOo-0.9.0-rc.27-Setup.exe&quot; | Select-Object Status" data-copy-kind="command">复制命令</button></div><pre><code tabindex="0" data-copy-value>Get-AuthenticodeSignature -LiteralPath &quot;.\oOo-0.9.0-rc.27-Setup.exe&quot; | Select-Object Status</code></pre></div>
     
     
     
