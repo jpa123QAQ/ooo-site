@@ -71,6 +71,10 @@
   }
 
   spin.addEventListener('click', () => {
+    if (atlas.classList.contains('manual')) {
+      atlas.classList.remove('manual')
+      status.textContent=text('自转视角 · 光照随时间变化','Rotating · Sunlight follows the time')
+    }
     playing = !playing
     lastFrame = 0
     updateControl()
@@ -90,7 +94,57 @@
     else schedule()
   })
 
+  const handle = atlas.querySelector('.earth-drag')
+  let drag = null
+  let frame = 0
+  const wrap = value => ((value + 180) % 360 + 360) % 360 - 180
+  function manual(lat, lon) {
+    if (!paint || pending) return
+    if (!atlas.classList.contains('manual')) {
+      playing = false
+      located = false
+      button.textContent = original
+      atlas.classList.remove('located')
+      atlas.classList.add('manual')
+      status.textContent = text('自由视角 · 按 Home 恢复时区视角', 'Manual view · Home resets the view')
+      updateControl()
+    }
+    viewpoint = [Math.min(89,Math.max(-89,lat)),wrap(lon)]
+    clearTimeout(timer)
+    if (!frame) frame = requestAnimationFrame(now => {
+      frame = 0
+      draw(now)
+    })
+  }
+  handle.addEventListener('pointerdown', event => {
+    if (!paint || !event.isPrimary || event.button !== 0 || pending) return
+    handle.setPointerCapture(event.pointerId)
+    drag = { id:event.pointerId, x:event.clientX, y:event.clientY, at:[...viewpoint],
+      degrees: 135 / handle.getBoundingClientRect().width }
+  })
+  handle.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.id) return
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y
+    if (dx*dx+dy*dy < 9 && !drag.moving) return
+    drag.moving = true
+    manual(drag.at[0] + dy*drag.degrees, drag.at[1] - dx*drag.degrees)
+  })
+  handle.addEventListener('lostpointercapture', () => { drag=null })
+  handle.addEventListener('keydown', event => {
+    if (!viewpoint || pending) return
+    if (event.key === 'Home') {
+      event.preventDefault()
+      reset()
+      return
+    }
+    const move = {ArrowUp:[10,0], ArrowDown:[-10,0], ArrowLeft:[0,-12], ArrowRight:[0,12]}[event.key]
+    if (!move) return
+    event.preventDefault()
+    manual(viewpoint[0]+move[0],viewpoint[1]+move[1])
+  })
+
   function reset(){
+    atlas.classList.remove('manual')
     located=false
     atlas.classList.remove('located')
     changeView(localView())
@@ -117,6 +171,7 @@
       navigator.geolocation.getCurrentPosition(({coords})=>{
         finish()
         const coarse = n=>Math.round(n*10)/10
+        atlas.classList.remove('manual')
         located=true
         changeView([coarse(coords.latitude),coarse(coords.longitude)])
         atlas.classList.add('located')
@@ -141,13 +196,13 @@
       script.remove()
     }
     const small = matchMedia('(max-width:720px)').matches || navigator.connection?.saveData
-    map.width = map.height = small ? 360 : 560
+    map.width = map.height = small ? 448 : 672
     async function pixels(source) {
       const img = new Image()
       img.src = source
       await img.decode()
       const surface = document.createElement('canvas')
-      surface.width = small ? 1024 : 2048
+      surface.width = navigator.connection?.saveData ? 1024 : 2048
       surface.height = surface.width / 2
       const ctx = surface.getContext('2d')
       ctx.drawImage(img, 0, 0, surface.width, surface.height)

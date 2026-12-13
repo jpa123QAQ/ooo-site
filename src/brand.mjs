@@ -71,10 +71,11 @@ function atlas(zh,root) {
       </g>
     </g>
   </svg>
+  <div class="earth-drag" tabindex="0" role="group" aria-label="${zh?'拖动地球或用方向键旋转，Home 键重置':'Drag or use arrow keys to rotate Earth. Home resets.'}" aria-describedby="earth-status"></div>
   ${moments.map(marker).join('')}
   </div>
   <figcaption>
-    <span class="atlas-note">${zh?'点击日期回看演示对话':'Select a date · Sample chats'}</span>
+    <span class="atlas-note">${zh?'拖动地球旋转 · 点击日期回看':'Drag to rotate · Select a date'}</span>
     <button type="button" class="rotation" data-spin hidden>
       <span class="spin-glyph" aria-hidden="true"></span><span data-spin-label></span>
     </button>

@@ -26,6 +26,15 @@
     const columns = new Float32Array(size * size)
     const rows = new Uint32Array(size * size)
     const world = new Uint8ClampedArray(day.data.length)
+    // Use the night photograph alone to seed both the light cores and their
+    // glow. A small kernel preserves thin chains of lights at CSS pixel scale.
+    const emission = new Float32Array(width*height)
+    if (night) {
+      for (let n = 0; n < emission.length; n++) {
+        const power = Math.max(0, night.data[n*4] - 13)
+        if (power) emission[n] = Math.pow(power / 242, .69) * 385
+      }
+    }
     let projectionLatitude
     let previousMinute = -1
 
@@ -68,13 +77,17 @@
           const sunlight = t*t*(3-2*t)
           const gain = sunlight * (0.38 + 0.63 * Math.sqrt(Math.max(0, elevation)))
           const darkness = 1 - sunlight
-          const lights = night ? Math.max(0, night.data[i] - 10) : 0
-          const city = Math.pow(lights / 255, 0.73) * 310 * darkness
+          const n = i >> 2
+          let city = emission[n] * darkness
+          if (darkness && x && x < width-1 && y && y < height-1) {
+            const spread = emission[n-1]+emission[n+1]+emission[n-width]+emission[n+width]
+            city += Math.min(spread*.22,95)*darkness
+          }
           const blueHour = 4 * sunlight * darkness
           const earth = day.data[i] * 0.3 + day.data[i+1] * 0.55 + day.data[i+2] * 0.15
-          world[i] = 2 + gain*(day.data[i]*0.7 + earth*0.22) + city*1.68 + 7*blueHour + darkness*earth*0.083
-          world[i+1] = 8 + gain*(day.data[i+1]*0.76 + earth*0.22) + city*1.19 + 24*blueHour + darkness*earth*0.146
-          world[i+2] = 21 + gain*(day.data[i+2]*0.85 + earth*0.15) + city*0.64 + 56*blueHour + darkness*earth*0.1469
+          world[i] = 2 + gain*(day.data[i]*0.7 + earth*0.22) + city*1.92 + 7*blueHour + darkness*earth*0.083
+          world[i+1] = 8 + gain*(day.data[i+1]*0.76 + earth*0.22) + city*1.28 + 24*blueHour + darkness*earth*0.146
+          world[i+2] = 21 + gain*(day.data[i+2]*0.85 + earth*0.15) + city*0.60 + 56*blueHour + darkness*earth*0.1469
         }
       }
       previousMinute = Math.floor(time / 60000)

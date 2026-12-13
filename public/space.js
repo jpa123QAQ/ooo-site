@@ -88,12 +88,24 @@
     }
   }
 
+  // Camera presets keep motion reversible. Values are horizontal travel, vertical
+  // travel, roll in degrees, approach magnification and centre of convergence.
+  const routes = {
+    whirl:      [0, 0,  4, .23, .56, .4],
+    carina:     [-6, 1, 0, .12, .28, .53],
+    pillar:     [1, 6, -1, .16, .64, .29],
+    blackhole:  [0, 0, -5, .35, .65, .36],
+    andromeda:  [5, -2, 2, .12, .36, .36],
+    horse:      [-2, 4, 0, .18, .47, .27],
+    orion:      [0, 0, 3, .28, .51, .47]
+  }
+  let course
   function renderDestinations(position, still) {
     if (!destinations.length) return 0
     const first = destinations[0]
     const departure = smooth((position - first.start) / (first.end - first.start))
     sky.style.setProperty('--departure-fade', 1 - departure)
-    let passage = 0
+    let passage = 0, occultation = 0
     for (const [index, destination] of destinations.entries()) {
       const { start, end, layer, photo } = destination
       const next = destinations[index + 1]
@@ -107,15 +119,31 @@
         continue
       }
       if (layer.hidden) layer.hidden = false
-      if (index > 0) passage = Math.max(passage, 4 * entering * (1 - entering))
+      const route = routes[layer.dataset.galaxy]
+      const crossing = 4 * entering * (1 - entering)
+      if (index > 0 && crossing > passage) {
+        passage = crossing
+        course = route
+      }
       // A region grows as we approach, drifting past the viewer on departure.
       const finish = next ? next.start : end + destination.height
       const drift = smooth((position - end) / Math.max(1, finish - end))
-      const distance = still ? 0 : entering * .09 + drift * .16 + leaving * .36
+      const [pan, rise, roll, zoom] = route
+      const offset = entering - 1 + drift * .62 + leaving * .87
+      const scale = 1.17 + zoom * (drift + leaving * 1.6) - (1-entering)*.04
+      if (layer.dataset.galaxy==='blackhole') {
+        layer.dataset.pitch = (offset+.38).toFixed(4)
+        occultation = intensity
+      }
       layer.style.opacity = intensity
-      layer.style.transform = 'scale(' + (1 + distance) + ')'
+      layer.style.transform = still ? 'none' :
+        `translate3d(${pan*offset}%,${rise*offset}%,0) rotate(${roll*offset}deg) scale(${scale})`
+
     }
-    return passage
+    // The projected sky already includes the stars. Leave the shadow black.
+    stars.style.opacity=1-occultation
+    dust.style.visibility=occultation>.97?'hidden':''
+    return still ? 0 : passage
   }
 
   // A logarithmic depth distribution keeps the vanishing point populated.
@@ -137,7 +165,7 @@
     pen.drawImage(tile,131,0,12,12)
     return stripe
   })
-  function tunnel(focus,progress,cx,cy){
+  function tunnel(focus,progress,cx,cy,curve){
     if(focus<.002)return
     const reach=Math.hypot(width,height)*.56
     const halo=ctx.createRadialGradient(cx,cy,0,cx,cy,reach)
@@ -156,7 +184,10 @@
       const p=rays[i]
       const depth=(p.z+progress*p.speed)%1
       const radius=reach*(.007+depth**2.9)
-      const x=cx+p.x*radius,y=cy+p.y*radius
+      const roll = course && curve ? course[2] * depth * .17 : 0
+      const cos = Math.cos(roll), sin = Math.sin(roll)
+      const ux = p.x*cos - p.y*sin, uy = p.x*sin + p.y*cos
+      const x=cx+ux*radius,y=cy+uy*radius
       if(x< -60 || x>width+60 || y< -60 || y>height+60)continue
       ctx.globalAlpha=focus*smooth(depth*6)*(.28+.7*p.power)
       const distance=radius*(.035+boost*.32)*(.14+p.power)
@@ -164,7 +195,7 @@
       if(distance<3)ctx.drawImage(sprites[i%3],x-3,y-3,6,6)
       else{
         const dpr=stars.width/width
-        ctx.setTransform(dpr*p.x,dpr*p.y,-dpr*p.y,dpr*p.x,dpr*x,dpr*y)
+        ctx.setTransform(dpr*ux,dpr*uy,-dpr*uy,dpr*ux,dpr*x,dpr*y)
         ctx.drawImage(streaks[i%3],-distance,-3*thickness,distance,6*thickness)
         ctx.setTransform(dpr,0,0,dpr,0,0)
       }
@@ -219,8 +250,8 @@
     const speed=Math.min(1,Math.abs(cameraY-previous)/dt/1.15)
     boost=skip?0:boost+(speed-boost)*(1-Math.exp(-dt/(speed>boost?62:124)))
     previous=cameraY
-    const cx=width*(.5+.135*Math.cos(shift)*(1-focus))
-    const cy=height*(.5+(.05*Math.sin(shift)-.04)*(1-focus))
+    const cx=width*(.5+.135*Math.cos(shift)*(1-focus) + (course ? (course[4]-.5)*crossing : 0))
+    const cy=height*(.5+(.05*Math.sin(shift)-.04)*(1-focus) + (course ? (course[5]-.5)*crossing : 0))
     ctx.clearRect(0,0,width,height)
     dust.style.transform='translate3d('+(-3+Math.cos(shift)*3)+'%,'+(-4+Math.sin(shift)*4)+'%,0) scale('+(1+.06*Math.sin(shift)+focus*.48)+')'
     ctx.fillStyle='#e5edff'
@@ -258,7 +289,7 @@
     }
     ctx.globalAlpha=1
     const light = Math.max(launch, crossing * boost * .72)
-    tunnel(light, progress * .72, cx, cy)
+    tunnel(light, progress * .72, cx, cy, crossing > 0)
     if(!still && (boost>.014 || cameraY!==target)) request()
   }
   function request(){

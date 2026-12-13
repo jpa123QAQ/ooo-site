@@ -150,6 +150,23 @@
     }
   }
 
+  // Give feedback on handoff only. GitHub owns the actual byte transfer.
+  function launchTrail(anchor) {
+    if (reducedMotion.matches || !anchor.classList.contains('btn-primary')) return
+    anchor.querySelector('.launch-trail')?.remove()
+    const trail = document.createElement('span')
+    trail.className = 'launch-trail'
+    trail.setAttribute('aria-hidden', 'true')
+    for (let i=0;i<24;i++) {
+      const ray = document.createElement('i')
+      ray.style.setProperty('--angle', (i*137.5)+'deg')
+      ray.style.setProperty('--lag', (i%5)*48+'ms')
+      trail.append(ray)
+    }
+    anchor.append(trail)
+    setTimeout(() => trail.remove(),1250)
+  }
+
   function installDownloads() {
     for (const button of document.querySelectorAll('[data-copy]')) {
       button.addEventListener('click', async () => {
@@ -187,7 +204,10 @@
           const help = anchor.closest('.download-panel')?.querySelector('[data-restricted-help]')
           if (help) help.open = true
           report(v.privateFailure, anchor)
-        } else report(v.remoteAttempt, anchor)
+        } else {
+          launchTrail(anchor)
+          report(v.remoteAttempt, anchor)
+        }
         return
       }
       if (location.protocol === 'file:' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
@@ -203,6 +223,7 @@
         handoff.download = anchor.download
         handoff.hidden = true
         document.body.append(handoff)
+        launchTrail(anchor)
         handoff.click()
         handoff.remove()
         report(actions.initiated,anchor)

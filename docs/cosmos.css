@@ -14,7 +14,7 @@ body{isolation:isolate}
 }
 .cosmos .nebula{
   mix-blend-mode:screen;
-  opacity:calc(.21 + .37 * var(--departure-fade, 1));
+  opacity:calc(.11 + .32 * var(--departure-fade, 1));
 }
 .stars{inset:0;width:100%;height:100%}
 .cosmos::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#030610e8 0%,#02051291 36%,#01051420 80%)}
@@ -126,7 +126,7 @@ body{isolation:isolate}
 }
 .cosmos .sky-art img{
   object-position:var(--focal,50% 50%);
-  opacity:var(--brightness,.74);
+  opacity:var(--brightness,.87);
 }
 .cosmos .sky-art:not(.ready) img{opacity:0}
 @media(prefers-reduced-motion:no-preference){
@@ -140,13 +140,13 @@ body{isolation:isolate}
     linear-gradient(95deg,#06081b61,transparent 64%);
 }
 [data-galaxy=whirl]{--tint:#2e466b;--focal:50% 45%}
-[data-galaxy=carina]{--tint:#744635;--focal:52% 42%;--brightness:.67}
+[data-galaxy=carina]{--tint:#744635;--focal:52% 42%;--brightness:.82}
 [data-galaxy=pillar]{--tint:#483456;--focal:50% 26%}
-[data-galaxy=m57]{--tint:#235965}
+[data-galaxy=blackhole]{--tint:#301a15;--brightness:1}
 [data-galaxy=andromeda]{--tint:#3f3961;--brightness:.98}
 [data-galaxy=horse]{--tint:#612d35;--focal:52% 23%}
 [data-galaxy=orion]{--tint:#4a2641;--focal:42% 45%}
-.cosmos :is([data-galaxy=m57],[data-galaxy=andromeda]) img{
+.cosmos [data-galaxy=andromeda] img{
   position:absolute;
   width:clamp(680px,82vw,1360px);
   height:auto;
@@ -191,7 +191,7 @@ body{isolation:isolate}
  .cosmos .sky-art::after{
    background:linear-gradient(180deg,#03051524,#03051744 26%,#040618af 47%,#03051298 80%);
  }
- .cosmos :is([data-galaxy=m57],[data-galaxy=andromeda]) img{
+ .cosmos [data-galaxy=andromeda] img{
    width:136%;
    max-width:none;
    right:-26%;
@@ -248,4 +248,79 @@ body{isolation:isolate}
 @media(max-width:374px){
   .atlas figcaption::before{display:none}
   .atlas figcaption{gap:0 7px}
+}
+
+/* Keep the horizon clear of the chapter text. */
+.cosmos [data-galaxy=blackhole]{background:#030409}
+.cosmos [data-galaxy=blackhole] img{
+  position:absolute;inset:0;object-position:64% 45%;top:-8%;
+  mask-image:linear-gradient(black 75%,transparent 99%);
+}
+.cosmos [data-galaxy=blackhole]::after{
+  background:linear-gradient(0deg,#030716f0,transparent 55%),
+    linear-gradient(90deg,#04091977,transparent 51%);
+}
+.horizon{inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s}
+.rendering .horizon{opacity:1}
+[data-horizon-pause]{
+  display:flex;align-items:center;gap:7px;min-height:36px;
+  border:1px solid #b7cfff33;border-radius:99px;background:#050c1a82;
+  color:#d5e3f9;padding:0 13px;font-size:12px;letter-spacing:.02em;
+}
+[data-horizon-pause][hidden]{display:none}
+[data-horizon-pause]:hover{background:#203048bb;color:white}
+[data-horizon-pause]::before{content:'';width:7px;height:9px;border:solid currentColor;border-width:0 2px}
+[data-horizon-pause][aria-pressed=true]::before{width:0;height:0;border:5px solid transparent;border-left:7px solid currentColor;border-right:0}
+.cosmos [data-galaxy=andromeda] img {mask-image:radial-gradient(ellipse closest-side,#000 53%,transparent)}
+.earth-drag {
+  display:none;position:absolute;left:26.875%;top:14.889%;width:46.563%;aspect-ratio:1;
+  border-radius:50%;touch-action:none;cursor:grab;user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.textured .earth-drag {display:block}
+.earth-drag:active {cursor:grabbing}
+.earth-drag:focus-visible {outline:2px solid #d1ebff;outline-offset:6px}
+.orbital-map:has(.earth-drag:active) .pin {opacity:.16}
+.globe .pin {opacity:.72;transition:opacity .2s ease}
+.atlas .rotation,.atlas .locate{border-radius:22px;padding-inline:9px;transition:background-color .2s}
+.atlas :is(.rotation,.locate):hover{background:#badaff15;text-decoration:none}
+.atlas figcaption{gap:8px}
+.observatory .hero .btn-primary {
+  background:#c5d7ee linear-gradient(160deg,#fbfdff,#c5d7ee);color:#102037;
+  box-shadow:inset 0 0 0 1px #f8fcff73,0 3px 22px #557fa737;font-weight:560;
+}
+.observatory .hero .btn-primary:hover{background:#fff;box-shadow:0 4px 32px #86beff50}
+.download-actions .btn-primary {position:relative;isolation:isolate;overflow:hidden}
+.launch-trail{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.launch-trail i{position:absolute;top:50%;left:83%;height:1px;width:32px;
+ transform-origin:0 50%;background:linear-gradient(90deg,transparent,currentColor);opacity:0;
+ animation:release-flight .86s var(--lag) cubic-bezier(.26,.54,.38,1)}
+@keyframes release-flight{
+  0%{opacity:0;transform:rotate(var(--angle)) translateX(3px) scaleX(.05)}
+  30%{opacity:.7}
+  100%{opacity:0;transform:rotate(var(--angle)) translateX(108px) scaleX(1.6)}
+}
+@media (max-width:720px) {
+  .cosmos [data-galaxy=blackhole] img{object-position:70% 50%;height:55%;top:-4%}
+  .cosmos [data-galaxy=blackhole]::after{background:linear-gradient(0deg,#030716d9,transparent 70%)}
+  .atlas .rotation,.atlas .locate{padding-inline:6px}
+}
+@media (prefers-reduced-motion:reduce){.launch-trail{display:none}.globe .pin{transition:none}}
+
+.observatory :is(.privacy-block,#changelog) .btn {
+  border:1px solid #dbe8ff40;background:#b3cfff19;color:#edF5ff;
+  border-radius:999px;box-shadow:inset 0 1px #ffffff0e
+}
+.observatory :is(.privacy-block,#changelog) .btn:hover{background:#b3cfff33}
+.observatory .download-actions .btn,.observatory .showcase-controls button {border-radius:999px}
+.observatory .download-actions .btn-primary{box-shadow:inset 0 1px #ffffff44}
+@media(max-width:375px){
+  .atlas .atlas-note{flex-basis:100%;text-align:center}
+  .atlas figcaption::after{display:none}
+  .atlas figcaption{row-gap:0}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .horizon {transition:none}
+  .sky-blackhole{--rise:clamp(196px,33svh,310px)}
 }

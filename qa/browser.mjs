@@ -143,6 +143,97 @@ async function inspectViewports() {
 }
 
 try {
+  await check('live accretion disk draws at rest, pauses, resumes and stops offscreen',()=>session({
+    reducedMotion:'no-preference',viewport:{width:1360,height:860}
+  },async page=>{
+    await page.addInitScript(()=>{
+      let total=0
+      const draw=WebGL2RenderingContext.prototype.drawArrays
+      WebGL2RenderingContext.prototype.drawArrays=function(...args) {
+        if(this.canvas.classList.contains('horizon'))total++
+        return draw.apply(this,args)
+      }
+      window.horizonFrames=()=>total
+    })
+    await page.goto(remote.url)
+    const jump=selector=>page.locator(selector).evaluate(e=>e.scrollIntoView({behavior:'instant'}))
+    await jump('.sky-blackhole')
+    await page.waitForSelector('.rendering .horizon')
+    const count=()=>page.evaluate(()=>window.horizonFrames())
+    await page.waitForTimeout(650)
+    const clip={x:640,y:68,width:550,height:275}
+    const before=await page.screenshot({clip})
+    const frames=await count()
+    await page.waitForTimeout(500)
+    assert.ok((await count())>frames)
+    assert.ok(!before.equals(await page.screenshot({clip})))
+    const pause=page.locator('[data-horizon-pause]')
+    await pause.click()
+    const still=await count()
+    await page.waitForTimeout(230)
+    assert.equal(await count(),still)
+    await pause.click()
+    await page.waitForFunction(n=>window.horizonFrames()>n,still)
+    await jump('#download')
+    await page.waitForTimeout(450)
+    const final=await count()
+    await page.waitForTimeout(190)
+    assert.equal(await count(),final)
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await jump('.sky-blackhole')
+    assert.equal(await pause.isVisible(),false)
+    assert.equal(await page.locator('.rendering .horizon').count(),0)
+    await verifyImage(page.locator('.cosmos [data-galaxy=blackhole] img'))
+  }))
+  await check('starfield works without WebGL',()=>session({reducedMotion:'no-preference'},async page=>{
+    await page.addInitScript(()=>{
+      const get=HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext=function(kind,...args){
+        return kind==='webgl2'?null:get.call(this,kind,...args)
+      }
+    })
+    await page.goto(remote.url+'en/')
+    await page.locator('.sky-blackhole').evaluate(e=>e.scrollIntoView({behavior:'instant'}))
+    const layer=page.locator('.cosmos [data-galaxy=blackhole]')
+    await layer.waitFor({state:'visible'})
+    await verifyImage(layer.locator('img'))
+    assert.equal(await page.locator('[data-horizon-pause]').isVisible(),false)
+    assert.equal(await layer.locator('canvas').count(),0)
+  }))
+
+  await check('globe drag, keyboard, reset and city lights', () => session({
+    permissions:[], timezoneId:'Asia/Shanghai', reducedMotion:'no-preference'
+  }, async page => {
+    await page.clock.setFixedTime(new Date('2026-12-12T16:00:00Z'))
+    await page.goto(remote.url)
+    const handle=page.locator('.earth-drag')
+    await handle.waitFor({state:'visible'})
+    const globe=page.locator('[data-earth]')
+    const lights=await globe.evaluate(c=>{
+      const px=c.getContext('2d').getImageData(0,0,c.width,c.height).data
+      let warm=0
+      for(let i=0;i<px.length;i+=4) if(px[i]>210 && px[i+1]>100 && px[i+2]<180) warm++
+      return warm
+    })
+    assert.ok(lights>200)
+    const rect=await handle.boundingBox()
+    await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2)
+    await page.mouse.down()
+    await page.mouse.move(rect.x+rect.width*.14,rect.y+rect.height*.39,{steps:5})
+    await page.mouse.up()
+    await page.waitForSelector('.atlas.manual')
+    await page.waitForTimeout(150)
+    const snapshot=()=>globe.evaluate(c=>c.toDataURL())
+    const paused=await snapshot()
+    await page.waitForTimeout(150)
+    assert.equal(paused===await snapshot(),true)
+    await handle.press('ArrowLeft')
+    await page.waitForTimeout(150)
+    assert.ok(paused!==await snapshot())
+    await handle.press('Home')
+    assert.equal(await page.locator('.atlas.manual').count(),0)
+  }))
+
   await check('globe projects both hemispheres, resets locally and never transmits location', () => session({
     permissions:['geolocation'],geolocation:{latitude:-33.87,longitude:151.21},timezoneId:'Asia/Shanghai'
   },async (page,context) => {
@@ -581,6 +672,33 @@ try {
     })
     return { cases:cases.length, method:'browser override of platform and client hints' }
   })
+
+  await check('touch globe drag and download handoff trail respect motion settings', () => session({
+    hasTouch:true, viewport:{width:390,height:844},permissions:[],reducedMotion:'no-preference'
+  },async page=>{
+    await page.goto(remote.url)
+    const handle=page.locator('.earth-drag')
+    await handle.waitFor({state:'visible'})
+    const box=await handle.boundingBox()
+    const touch=await page.context().newCDPSession(page)
+    const startX=box.x+box.width*.73, y=box.y+box.height*.45
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:startX,y}]})
+    await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:startX-60,y}]})
+    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    await page.waitForSelector('.atlas.manual')
+    await touch.detach()
+    const simulate = () => page.locator('.download-actions .btn-primary[data-download=remote]').evaluate(a=>{
+      a.addEventListener('click',event=>event.preventDefault(),{once:true})
+      a.click()
+      return a.querySelectorAll('.launch-trail i').length
+    })
+    if(asset.access!=='repository') {
+      assert.equal(await simulate(),24)
+      await page.waitForSelector('.launch-trail',{state:'detached'})
+      await page.emulateMedia({reducedMotion:'reduce'})
+      assert.equal(await simulate(),0)
+    }
+  }))
 
   await check('release access messaging, external link and offline fallback',() => session({},async (page,context) => {
     const restricted = asset.access === 'repository'
