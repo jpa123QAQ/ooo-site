@@ -8,32 +8,46 @@ import '../public/planet.js'
 
 const {createRun, revolutions} = globalThis.oooOrbitReward
 
-test('a press, idle time, jitter or a single fast flick cannot earn the achievement', () => {
-  const run = createRun()
-  assert.equal(run.move(0,0), undefined)
-  assert.equal(run.move(4700,900),0)
-  assert.equal(run.move(9000,10),0)
-  for (let t=9100; t<14500; t+=100) assert.ok(run.move(t,.4)<1)
-  run.reset()
-  assert.equal(run.move(20000,300),0)
+test('the fifth complete manual rotation unlocks in either direction, never earlier', () => {
+  for (const direction of [1,-1]) {
+    const run = createRun()
+    for (let i=0; i<149; i++) assert.equal(run.move(direction*12),false)
+    assert.equal(run.move(direction*11.999),false)
+    assert.equal(run.move(direction*.001),true)
+  }
 })
 
-test('a continuous drag needs both elapsed movement and cumulative distance', () => {
+test('backtracking, jitter and vertical-only drags cannot accumulate turns', () => {
   const run = createRun()
-  for (let t=0; t<4000; t+=100) assert.ok(run.move(t,4)<1)
-  assert.equal(run.move(4000,4),1)
-  run.reset()
-  for (let t=0; t<=4000; t+=100) assert.ok(run.move(t,3)<1)
-  assert.equal(run.move(4100,12),1)
+  for (let i=0; i<120; i++) {
+    for (const delta of [0,135,0,-135,.25,-.25,NaN,Infinity]) {
+      assert.equal(run.move(delta),false)
+    }
+  }
+  assert.equal(run.move(1799),false)
+  assert.equal(run.move(-1799),false)
+  assert.equal(run.move(-1),true)
 })
 
-test('an interruption resets progress without making a held mouse count as movement', () => {
+test('regrips preserve signed longitude but leaving the manual view resets it', () => {
   const run = createRun()
-  for(let t=0;t<3900;t+=100) run.move(t,5)
-  assert.equal(run.move(4800,5),0)
-  assert.ok(run.move(5300,5)<=.04)
+  for (let i=0; i<13; i++) assert.equal(run.move(135),false)
   run.reset()
-  assert.equal(run.move(5350,5),0)
+  assert.equal(run.move(45),false)
+  for (let i=0; i<12; i++) assert.equal(run.move(135),false)
+  assert.equal(run.move(135),true)
+})
+
+test('the existing unlock flag skips all gesture and playback handlers', () => {
+  const old = Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+  try {
+    const getItem = key => key === 'ooo-site-made-in-heaven-v1' ? '1' : null
+    Object.defineProperty(globalThis,'localStorage',{value:{getItem}, configurable:true})
+    assert.equal(globalThis.oooOrbitReward.attach(),undefined)
+  } finally {
+    if (old) Object.defineProperty(globalThis,'localStorage',old)
+    else delete globalThis.localStorage
+  }
 })
 
 test('the spin reaches peak speed late and returns to the starting longitude at rest', () => {
@@ -75,7 +89,8 @@ test('the bilingual reward starts hidden and only loads on the home route', asyn
   for(const lang of ['zh','en']){
     const home=render(config,lang,'home')
     assert.match(home,/<aside hidden data-time-notice/)
-    assert.match(home,/<button type="button" hidden class="time-medal"/)
+    assert.match(home,/class="time-dial" display="none"/)
+    assert.doesNotMatch(home,/data-medal|data-replay|time-charging|time-arc/)
     assert.match(home,/data-time-announcer class="sr-only" role="status"/)
     assert.ok(home.includes(lang==='zh'?'天堂制造':'Made in Heaven'))
     assert.ok(home.indexOf('orbit-reward.js')<home.indexOf('earth.js'))

@@ -9,7 +9,7 @@ export function celestialDial() {
     const arc = Math.round(radius * (0.1 + (i * 13 % 37) / 96))
     return `<circle r="${radius}" stroke-dasharray="${arc} 1500" transform="rotate(${i*137.5})"/>`
   }).join('')
-  return `<g transform="translate(321 216)" class="time-dial" pointer-events="none">
+  return `<g transform="translate(321 216)" class="time-dial" display="none" pointer-events="none">
     <defs>
       <radialGradient id="time-halo">
         <stop offset=".65" stop-color="#fff4b4" stop-opacity="0"/>
@@ -27,7 +27,7 @@ export function celestialDial() {
       <circle r="151" opacity=".72"/><circle r="161" opacity=".3"/>
       <circle r="157" stroke-width="4" stroke-dasharray=".9 7.32" opacity=".74"/>
       <g class="time-trails" stroke-width=".8">${trails}</g>
-      <circle r="161" pathLength="1" stroke-width="2" stroke="url(#time-gilt)" stroke-dasharray="1" class="time-arc" transform="rotate(-90)"/>
+      <circle r="161" stroke-width="2" stroke="url(#time-gilt)"/>
     </g>
     <g fill="url(#time-gilt)">${hours}</g>
     <g class="time-hours" fill="#fff2c7"><text y="-188">XII</text><text x="192">III</text><text y="189">VI</text><text x="-192">IX</text></g>
@@ -46,16 +46,6 @@ export function celestialDial() {
     </g>
     <circle class="time-wave" r="153" fill="none" stroke="#fff2d4"/>
   </g>`
-}
-
-export function replayMedal(zh) {
-  const title = zh ? '重播成就「天堂制造」' : 'Replay Made in Heaven achievement'
-  return `<button type="button" hidden class="time-medal" aria-label="${title}" title="${title}" data-medal>
-    <svg viewBox="-20 -20 40 40" aria-hidden="true" fill="none" stroke="currentColor">
-      <circle r="16" opacity=".45"/><circle r="12.5" stroke-dasharray="1 2.27"/>
-      <path fill="currentColor" stroke="none" d="${star}"/><path d="M-14 0H-19M14 0H19"/>
-    </svg>
-  </button>`
 }
 
 // An original winged chronometer. Keep the badge inline and self-contained.
@@ -84,7 +74,7 @@ export function achievementNotice(zh) {
     <div class="time-sky" aria-hidden="true"></div>
     ${chronometer()}
     <div class="time-inscription">
-      <span class="time-kicker" data-unlock="${zh?'隐藏成就已解锁':'Secret achievement unlocked'}" data-replay="${zh?'成就回放':'Achievement replay'}"></span>
+      <span class="time-kicker">${zh?'隐藏成就已解锁':'Secret achievement unlocked'}</span>
       <strong id="time-title">${zh?'天堂制造':'Made in Heaven'}</strong>
       <span class="time-subtitle" lang="${zh?'en':'zh-CN'}">${zh?'Made in Heaven':'天堂制造'}</span>
     </div>

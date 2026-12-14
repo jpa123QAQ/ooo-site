@@ -134,9 +134,8 @@
   }
   handle.addEventListener('pointerdown', event => {
     if (!paint || !event.isPrimary || event.button !== 0 || pending) return
-    reward?.stop()
     handle.setPointerCapture(event.pointerId)
-    drag = { id:event.pointerId, x:event.clientX, y:event.clientY, at:[...viewpoint], lastX:0, lastY:0,
+    drag = { id:event.pointerId, x:event.clientX, y:event.clientY, at:[...viewpoint], lastX:0,
       degrees: 135 / handle.getBoundingClientRect().width }
   })
   handle.addEventListener('pointermove', event => {
@@ -144,18 +143,14 @@
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y
     if (dx*dx+dy*dy < 9 && !drag.moving) return
     drag.moving = true
-    const travel = Math.hypot(dx-drag.lastX,dy-drag.lastY)
-    if (travel >= 1.5) {
-      reward?.move(travel * drag.degrees)
-      drag.lastX = dx
-      drag.lastY = dy
-    }
+    const longitude = (drag.lastX - dx) * drag.degrees
+    drag.lastX = dx
+    reward?.move(longitude)
     manual(drag.at[0] + dy*drag.degrees, drag.at[1] - dx*drag.degrees)
   })
   function endDrag(event) {
     if (event?.pointerId != null && event.pointerId !== drag?.id) return
     drag = null
-    reward?.stop()
   }
   for (const type of ['pointerup','pointercancel','lostpointercapture']) {
     handle.addEventListener(type, endDrag)
@@ -172,7 +167,7 @@
     const move = {ArrowUp:[10,0], ArrowDown:[-10,0], ArrowLeft:[0,-12], ArrowRight:[0,12]}[event.key]
     if (!move) return
     event.preventDefault()
-    reward?.move(Math.abs(move[0] || move[1]))
+    reward?.move(move[1])
     manual(viewpoint[0]+move[0],viewpoint[1]+move[1])
   })
 

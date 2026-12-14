@@ -1,4 +1,4 @@
-import {celestialDial, replayMedal, achievementNotice} from './achievement.mjs'
+import {celestialDial, achievementNotice} from './achievement.mjs'
 import {icon} from './icons.mjs'
 import {escapeHtml as e,link,photoButton,rings,time} from './markup.mjs'
 
@@ -75,7 +75,6 @@ function atlas(zh,root) {
   </svg>
   <div class="earth-drag" tabindex="0" role="group" aria-label="${zh?'拖动地球或用方向键旋转，Home 键重置':'Drag or use arrow keys to rotate Earth. Home resets.'}" aria-describedby="earth-status"></div>
   ${moments.map(marker).join('')}
-  ${replayMedal(zh)}
   </div>
   <figcaption>
     <span class="atlas-note">${zh?'拖动地球旋转 · 点击日期回看':'Drag to rotate · Select a date'}</span>

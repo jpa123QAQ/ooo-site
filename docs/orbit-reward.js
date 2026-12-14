@@ -1,36 +1,40 @@
-// Only deliberate movement advances the dial. Neither auto-rotation nor an idle
-// pointer can unlock it. Distance uses the same units as the globe camera.
+// Count the span of unwrapped manual longitude. Regrips cost nothing, but
+// reversing over the same patch of Earth never adds extra turns.
 (() => {
-  const duration = 4000
-  const diameter = 135
-  const idle = 850
+  const threshold = 5 * 360
   const key = 'ooo-site-made-in-heaven-v1'
+
+  function createRun() {
+    let degrees = 0, low = 0, high = 0
+    function reset() {
+      degrees = low = high = 0
+    }
+    function move(delta) {
+      if (!Number.isFinite(delta) || !delta) return false
+      degrees += delta
+      low = Math.min(low, degrees)
+      high = Math.max(high, degrees)
+      // Avoid missing a complete turn because of subpixel pointer rounding.
+      return high - low >= threshold - 1e-8
+    }
+    return {move, reset}
+  }
+
+  function alreadySeen() {
+    try { if (localStorage.getItem(key) === '1') return true } catch {}
+    try { return sessionStorage.getItem(key) === '1' } catch { return false }
+  }
+
+  function remember() {
+    try { localStorage.setItem(key, '1'); return } catch {}
+    try { sessionStorage.setItem(key, '1') } catch { /* Page memory only. */ }
+  }
 
   // A continuous position and velocity curve: wind up, then brake. An exact
   // integer number of revolutions lands on the hand-picked longitude again.
   function revolutions(t) {
     const peak = .66
     return 8 * (t < peak ? t*t/peak : 1 - (1-t)**2/(1-peak))
-  }
-
-  function createRun() {
-    let last, elapsed = 0, travel = 0
-    function reset() {
-      last = undefined
-      elapsed = travel = 0
-    }
-    function move(now, degrees) {
-      if (!(degrees > 0)) return
-      if (last !== undefined) {
-        const gap = now - last
-        if (gap < 0 || gap > idle) reset()
-        else elapsed += Math.min(gap, 160)
-      }
-      last = now
-      travel += degrees
-      return Math.min(1, elapsed / duration, travel / diameter)
-    }
-    return {move, reset}
   }
 
   // The star field only exists while the clock is moving. The view is centred
@@ -109,10 +113,8 @@
     const trails = starTrails(handle)
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const clock = dial.querySelector('[data-phase-clock]')
-    let animation = 0, current = 0, strength = 0
+    let animation = 0
     function render(days, power, turns=0) {
-      current = days
-      strength = power
       dial.style.setProperty('--clock-turn', (days * 360) + 'deg')
       const seconds = Math.floor((days % 1) * 86400)
       clock.textContent = [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60]
@@ -121,98 +123,52 @@
       setPhase(days, turns)
     }
     function clear() {
+      if (!animation) return
       cancelAnimationFrame(animation)
       animation = 0
       trails.clear()
-      if (current) setPhase(0,0)
-      current = strength = 0
-    }
-    function follow(fraction) {
-      if (reduced.matches || fraction < .09) return
-      cancelAnimationFrame(animation)
-      animation = 0
-      const p = (fraction - .09) / .91
-      render(.8*p**3,p**1.35)
+      setPhase(0,0)
     }
     function play() {
       if (reduced.matches) return
-      cancelAnimationFrame(animation)
-      const from = current, power = strength
       const start = performance.now()
-      // Finish exactly on a full day so city lights return to live time
-      // without a crossfade. A replay starts at rest.
       function tick(now) {
         const t = Math.max(0, (now-start)/4200)
         if (t >= 1 || document.hidden) { clear(); return }
-        const blend = from ? t + t*t - t*t*t : t*t*(3-2*t)
-        const brightness = Math.min(1,power+t*3) * Math.min(1,(1-t)*4)
-        render(from + (3-from)*blend,brightness,revolutions(t))
-        animation = requestAnimationFrame(tick)
-      }
-      animation = requestAnimationFrame(tick)
-    }
-    function settle() {
-      if (!current || animation) return
-      const from = current, power = strength
-      const start = performance.now()
-      function tick(now) {
-        const t = Math.max(0,(now-start)/460)
-        if (t >= 1 || document.hidden) { clear(); return }
-        render(from + (Math.round(from)-from)*(1-(1-t)**3),power*(1-t))
+        // Three whole solar days and eight turns land on the live view.
+        const brightness = Math.min(1,t*3) * Math.min(1,(1-t)*4)
+        render(3*t*t*(3-2*t), brightness, revolutions(t))
         animation = requestAnimationFrame(tick)
       }
       animation = requestAnimationFrame(tick)
     }
     reduced.addEventListener('change',clear)
-    return {follow,play,settle,clear}
+    return {play,clear}
   }
 
   function attach(atlas, handle, setPhase) {
+    if (alreadySeen()) return
     const notice = document.querySelector('[data-time-notice]')
-    const medal = atlas.querySelector('[data-medal]')
     const announcer = document.querySelector('[data-time-announcer]')
-    if (!notice || !medal || !announcer) return
+    if (!notice || !announcer) return
     const dismiss = notice.querySelector('.time-dismiss')
     const dial = atlas.querySelector('.time-dial')
     const run = createRun()
     const lapse = timeLapse(handle, dial, setPhase)
-    let idleTimer, hideTimer, showTimer, previous = -1
-    let unlocked = false
-    let returnFocus = handle
+    let hideTimer, showTimer, pending
+    let done = false
 
-    function restore(value) {
-      unlocked = value === '1'
-      medal.hidden = !unlocked
-      stop()
-    }
-    function progress(fraction) {
-      const step = Math.floor(fraction * 200)
-      if (previous === step) return
-      previous = step
-      dial.style.setProperty('--elapsed', step / 200)
-      lapse.follow(step/200)
-      if (step >= 18) atlas.classList.add('time-charging')
-    }
-    function stop() {
-      clearTimeout(idleTimer)
-      run.reset()
-      if (!atlas.classList.contains('time-revealed')) lapse.settle()
-      previous = -1
-      atlas.classList.remove('time-charging')
-    }
     function finish() {
       clearTimeout(showTimer)
       atlas.classList.remove('time-revealed')
     }
     function close() {
       clearTimeout(hideTimer)
-      clearTimeout(idleTimer)
+      pending = null
       run.reset()
-      previous = -1
-      atlas.classList.remove('time-charging')
       finish()
       lapse.clear()
-      if (notice.contains(document.activeElement)) returnFocus.focus({preventScroll:true})
+      if (notice.contains(document.activeElement)) handle.focus({preventScroll:true})
       window.removeEventListener('resize', placeNotice)
       window.removeEventListener('scroll', placeNotice)
       notice.hidden = true
@@ -230,15 +186,7 @@
       if (notice.hidden) return
       if (!notice.matches(':focus-within') && !(matchMedia('(hover:hover)').matches && notice.matches(':hover'))) hideTimer = setTimeout(close, 7800)
     }
-    function reveal(trigger, replay = true) {
-      stop()
-      finish()
-      returnFocus = trigger
-      const kicker = notice.querySelector('.time-kicker')
-      kicker.textContent = replay ? kicker.dataset.replay : kicker.dataset.unlock
-      // Restart the short dial animation on replay, with no idle render loop.
-      dial.style.setProperty('--elapsed', 1)
-      void dial.getBoundingClientRect()
+    function reveal() {
       atlas.classList.add('time-revealed')
       lapse.play()
       showTimer = setTimeout(finish, 4200)
@@ -250,35 +198,29 @@
         notice.querySelector('strong').textContent
       later()
     }
-    function move(degrees) {
-      if (document.hidden || atlas.classList.contains('time-revealed')) return
-      const fraction = run.move(performance.now(), degrees)
-      if (fraction === undefined) return
-      clearTimeout(idleTimer)
-      if (fraction < 1) {
-        progress(fraction)
-        idleTimer = setTimeout(stop, idle)
-        return
+
+    function move(delta) {
+      if (done || pending || document.hidden || !run.move(delta)) return
+      // Recheck inside the lock, so two open tabs can't both claim the first reveal.
+      function claim() {
+        if (pending !== claim) return
+        pending = null
+        if (done || document.hidden) return
+        done = true
+        if (alreadySeen()) return
+        remember()
+        reveal()
       }
-      const replay = unlocked
-      if (!unlocked) {
-        unlocked = true
-        medal.hidden = false
-        try { localStorage.setItem(key,'1') } catch { /* In-memory reward for this page. */ }
-      }
-      reveal(handle, replay)
+      pending = claim
+      if (navigator.locks) navigator.locks.request(key, claim).catch(claim)
+      else claim()
     }
 
-    try { restore(localStorage.getItem(key)) } catch { /* Storage is optional. */ }
     window.addEventListener('storage', event => {
-      if (event.key !== key && event.key !== null) return
-      if (!event.newValue) close()
-      restore(event.newValue)
+      if (event.key === key && event.newValue === '1') done = true
     })
-    handle.addEventListener('keyup', event => { if (event.key.startsWith('Arrow')) stop() })
-    handle.addEventListener('blur', stop)
     window.addEventListener('pagehide', close)
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); close() } })
+    document.addEventListener('visibilitychange', () => { if (document.hidden) close() })
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && !notice.hidden) close()
     })
@@ -287,11 +229,7 @@
     notice.addEventListener('pointerleave', later)
     notice.addEventListener('focusin', () => clearTimeout(hideTimer))
     notice.addEventListener('focusout', () => queueMicrotask(later))
-    medal.addEventListener('click', () => {
-      if (!notice.hidden) close()
-      reveal(medal)
-    })
-    return {move, stop, cancel:close}
+    return {move, stop:run.reset, cancel:close}
   }
 
   globalThis.oooOrbitReward = Object.freeze({createRun, revolutions, attach})

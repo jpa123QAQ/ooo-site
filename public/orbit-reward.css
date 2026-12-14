@@ -1,13 +1,7 @@
-/* A clock face etched into the globe only while a manual turn is in progress. */
-.time-dial {
-  --elapsed: 0;
-  --clock-turn: 0deg;
-  opacity: 0;
-  color: #ffe0a1;
-  transition: opacity .4s;
-}
-.time-charging .time-dial, .time-revealed .time-dial { opacity: 1 }
-.time-aura { opacity: calc(.12 + var(--elapsed)*.74) }
+/* Reveal the clock only once the gesture has actually succeeded. */
+.time-dial { --clock-turn:0deg; color:#ffe0a1 }
+.time-revealed .time-dial { display:inline }
+.time-aura { opacity:.86 }
 .time-hours {
   font: 16px Georgia, 'Times New Roman', serif;
   letter-spacing: .12em;
@@ -16,10 +10,9 @@
   text-shadow: 0 1px 5px #1a1003;
 }
 .time-readout { font: 500 15px Inter, sans-serif; font-variant-numeric: tabular-nums; letter-spacing:.105em }
-.time-arc { stroke-dashoffset: calc(1 - var(--elapsed)) }
-.time-trails { opacity: calc(var(--elapsed)*.67); transform: rotate(calc(var(--clock-turn)*1.4)) }
-.time-star { transform: rotate(calc(var(--elapsed)*360deg)); filter: drop-shadow(0 0 4px #ffd281) }
-.time-hands { transform: rotate(calc(var(--clock-turn)*.75)); opacity: calc(.44 + var(--elapsed)*.4) }
+.time-trails { opacity: .67; transform: rotate(calc(var(--clock-turn)*1.4)) }
+.time-star { filter: drop-shadow(0 0 4px #ffd281) }
+.time-hands { transform: rotate(calc(var(--clock-turn)*.75)); opacity: .84 }
 .time-minute { transform: rotate(calc(var(--clock-turn)*2.75)) }
 .time-wave { opacity: 0 }
 .time-dial :is(.time-star,.time-trails,.time-wave,.time-minute,.time-hands) { transform-box: view-box; transform-origin: 0 0 }
@@ -27,33 +20,20 @@
 .time-revealed .time-dial { animation: time-coda 4.2s both }
 .time-revealed .time-star { animation: time-orbit 4.2s cubic-bezier(.45,.05,.25,1) both }
 .time-revealed .time-aura { animation: time-flare 3.7s ease-in-out both }
-.atlas:is(.time-charging, .time-revealed) :is(.pin,.tracks) { opacity:.09 }
-.atlas:is(.time-charging, .time-revealed) .atlas-mark:not(:hover,:focus-visible) { opacity:.06 }
+.atlas.time-revealed :is(.pin,.tracks) { opacity:.09 }
+.atlas.time-revealed .atlas-mark:not(:hover,:focus-visible) { opacity:.06 }
 .atlas-mark { transition: opacity .32s }
 .time-vault { inset:0; width:100%; height:100%; pointer-events:none }
 @keyframes time-ripple { 0% { opacity:.75; stroke-width:2 } 100% { transform:scale(2.1); opacity:0; stroke-width:.2 } }
-@keyframes time-coda { 0%,83% {opacity:1} 100% {opacity:0} }
+@keyframes time-coda { 0% {opacity:0} 8%,83% {opacity:1} 100% {opacity:0} }
 @keyframes time-orbit { from {transform:rotate(0)} to {transform:rotate(1440deg)} }
 @keyframes time-flare { 0%,62% {opacity:.84} 75% {opacity:1} 100% {opacity:0} }
 
-/* The replay control never occupies space before the secret is found. */
-.time-medal, .time-dismiss {
+.time-dismiss {
   display:grid; place-items:center; background:none; padding:0; border:0; cursor:pointer;
   color:#ffdfac; border-radius:50%; width:44px; height:44px;
 }
-.time-medal {
-  position:absolute; right:9%; top:8%; isolation:isolate;
-  animation: medal-arrive .72s var(--ease) both;
-}
-.time-medal::before {
-  content:""; position:absolute; inset:3px; border-radius:inherit; z-index:-1;
-  background:radial-gradient(ellipse at 35% 15%, #ae8b5d55, transparent 60%),#101322d9;
-  box-shadow:0 2px 14px #07091477,0 0 15px #edbe7226;
-}
-.time-medal svg { width:39px; height:39px; transition:transform .38s var(--ease) }
-.time-medal:hover svg { transform:rotate(24deg); color:#fff6db }
-.time-medal:focus-visible,.time-dismiss:focus-visible { outline:2px solid #ffe9ba; outline-offset:2px }
-@keyframes medal-arrive { from { opacity:0; transform:scale(.6) rotate(-30deg) } }
+.time-dismiss:focus-visible { outline:2px solid #ffe9ba; outline-offset:2px }
 
 /* A night-blue enamel plaque, inset rule, metallic wings and a sweep of light. */
 .time-notice {
@@ -118,7 +98,6 @@ html:lang(en) .time-subtitle { font-size:11px; letter-spacing:.36em }
 @keyframes time-sheen { to {transform:translateX(68%)} }
 @keyframes time-wheel { from {transform:rotate(-200deg)} to {transform:rotate(0)} }
 @media(max-width:540px) {
-  .time-medal {top:1%;right:6%}
   .time-notice {bottom:max(14px,env(safe-area-inset-bottom)); min-height:96px;gap:10px;padding:16px 31px 16px 11px}
   .time-inscription strong { font-size:23px }
   .time-subtitle { letter-spacing:.19em }
@@ -127,12 +106,12 @@ html:lang(en) .time-subtitle { font-size:11px; letter-spacing:.36em }
   html:lang(en) .time-kicker {font-size:9px}
 }
 @media(prefers-reduced-motion:reduce) {
-  .time-dial,.time-medal,.time-medal svg,.time-notice,.time-notice::after,.time-notice *,.time-sky::after,.time-dial * {
+  .time-dial,.time-notice,.time-notice::after,.time-notice *,.time-sky::after,.time-dial * {
     animation:none!important; transition:none!important;
   }
   .time-notice::after,.time-dial .time-readout,.time-dial .time-wave,.time-dial .time-star,.time-dial .time-hands,.time-dial .time-trails {display:none}
 }
 @media(forced-colors:active) {
   .time-notice {border:2px solid CanvasText}
-  .time-dismiss,.time-medal {border:1px solid ButtonText}
+  .time-dismiss {border:1px solid ButtonText}
 }
