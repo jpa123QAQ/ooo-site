@@ -9,6 +9,79 @@
   "localArtifactDirectory": "..",
   "releases": [
     {
+      "version": "0.9.0-rc.28",
+      "publishedAt": "2026-12-14T11:19:23Z",
+      "channel": "candidate",
+      "tag": "v0.9.0-rc.28",
+      "artifacts": {
+        "windows-x64": {
+          "name": "oOo-0.9.0-rc.28-Setup.exe",
+          "bytes": 390933504,
+          "sha256": "18697acdd490784c9a5b080d3621075c322e529028423f78e558c176e879fa87",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.28/oOo-0.9.0-rc.28-Setup.exe",
+          "signatureStatus": "unsigned",
+          "requirements": {
+            "zh-CN": "Windows 10 或 11，x64",
+            "en": "Windows 10 or 11, x64"
+          }
+        },
+        "source": {
+          "name": "oOo-0.9.0-rc.28-source.zip",
+          "bytes": 66184740,
+          "sha256": "f3ba1aaa9aa4a721c354e26eaa7ce68e55e0c556e0c7aa489bc5927f56374e52",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.28/oOo-0.9.0-rc.28-source.zip",
+          "localFile": false
+        },
+        "portable": {
+          "name": "oOo-0.9.0-rc.28-Portable.zip",
+          "bytes": 390085067,
+          "sha256": "2da2eec031ab014699c4f21d83355500da7c3b4c28672abffe75d84b897175de",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.28/oOo-0.9.0-rc.28-Portable.zip",
+          "localFile": false
+        }
+      },
+      "advisories": [
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "cve": "CVE-2026-144291",
+          "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+          "package": "glob",
+          "installed": "7.2.3",
+          "patched": "14.0.6",
+          "severity": "moderate",
+          "status": "open",
+          "chain": [
+            "exceljs",
+            "unzipper",
+            "fstream",
+            "rimraf",
+            "glob"
+          ]
+        }
+      ],
+      "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.28",
+      "published": true,
+      "notes": {
+        "zh": {
+          "now": "15 种界面更新了首页构图与插画。液态玻璃通知的边缘高光随指针移动。",
+          "better": "复用未变化的会话缓存，减少重复处理。长消息弹窗会按停靠位置重新对齐。",
+          "fix": "调整微信会话标题识别范围，减少短中文名和窗口缩放导致的误判。核对失败时保留草稿。修复琉璃小窗口横向溢出。",
+          "known": "安装包未做数字签名。兼容发送需要 Windows 中文文字识别，请在微信打开目标聊天。仅支持可核对的单行普通文字，最多 160 字。",
+          "advisory": "Excel 旧解压依赖有一项中危通告。"
+        },
+        "en": {
+          "now": "All 15 interfaces have refreshed home screens. Highlights on glass notifications follow the pointer.",
+          "better": "Reuses unchanged conversation data when saving the cache. Long notifications stay aligned with their selected screen position.",
+          "fix": "Improved recognition of short Chinese names and scaled Weixin chat titles. Drafts remain available after a failed check. Fixed horizontal overflow in the compact Liquid Glass layout.",
+          "known": "The installer is unsigned. Compatibility mode needs Windows Chinese text recognition and an open matching chat. Only verifiable, single-line plain text of up to 160 characters is supported.",
+          "advisory": "A moderate advisory remains in a legacy Excel extraction dependency."
+        }
+      }
+    },
+    {
       "version": "0.9.0-rc.27",
       "publishedAt": "2026-12-13T09:14:35Z",
       "channel": "candidate",
