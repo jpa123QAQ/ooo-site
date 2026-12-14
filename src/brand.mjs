@@ -1,3 +1,4 @@
+import {celestialDial, replayMedal, achievementNotice} from './achievement.mjs'
 import {icon} from './icons.mjs'
 import {escapeHtml as e,link,photoButton,rings,time} from './markup.mjs'
 
@@ -66,6 +67,7 @@ function atlas(zh,root) {
         <path d="M-270 0a270 77 0 0 0 540 0" stroke="currentColor" stroke-dasharray="1 6" opacity=".75"/>
         <circle class="atlas-satellite" r="4"/>
       </g>
+      ${celestialDial()}
       <g class="pin"><path d="M237 185l-49-49h-81m294 147 53 53h83"/>
         ${[[237,185],[401,283]].map(([x,y],i)=>`<g class="beacon beacon-${i}" transform="translate(${x} ${y})"><circle r="12" fill="none" stroke="currentColor"/><circle r="4"/></g>`).join('')}
       </g>
@@ -73,6 +75,7 @@ function atlas(zh,root) {
   </svg>
   <div class="earth-drag" tabindex="0" role="group" aria-label="${zh?'拖动地球或用方向键旋转，Home 键重置':'Drag or use arrow keys to rotate Earth. Home resets.'}" aria-describedby="earth-status"></div>
   ${moments.map(marker).join('')}
+  ${replayMedal(zh)}
   </div>
   <figcaption>
     <span class="atlas-note">${zh?'拖动地球旋转 · 点击日期回看':'Drag to rotate · Select a date'}</span>
@@ -95,6 +98,7 @@ export function hero({t,v,latest,lang,restricted,installer,root}) {
   <div class="hero-actions">${link('#download',v.inspect,'btn btn-primary','arrow-down','data-windows-cta')}${link('#features',v.explore,'text-link hero-explore','arrow-right')}</div>
   <p class="version-line"><span class="release-badge">${e(v.channels[latest.channel])}</span><span>${e(latest.version)}</span><span>Windows x64</span><span>${time(latest.date,t)}</span></p>
   ${restricted||!installer?`<p>${e(restricted?v.privateShort:v.unavailable)}</p>`:''}</div>${atlas(zh,root)}</div></section>
+    ${achievementNotice(zh)}
     <div class="flight" data-flight><a href="#product" aria-label="${zh?'查看软件界面':'View the app'}"><span>${zh?'向下探索':'Scroll to explore'}</span>${icon('caret')}</a></div>`
 }
 export function showcase(params) {

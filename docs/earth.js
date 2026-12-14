@@ -12,6 +12,7 @@
   const original = button.textContent
   const spin = document.querySelector('[data-spin]')
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let phase = 0, turns = 0
   let playing = !motion.matches && !navigator.connection?.saveData
   let paint
   let viewpoint
@@ -47,7 +48,9 @@
       viewpoint[1] = (viewpoint[1] + elapsed * 0.003) % 360
     }
     lastFrame = time
-    paint(viewpoint[0], viewpoint[1], Date.now())
+    // The globe races under a slower solar sweep. Compensate its longitude
+    // so rapid texture motion does not flash the entire day/night hemisphere.
+    paint(viewpoint[0], viewpoint[1] + turns*360, Date.now(), phase - turns)
     atlas.classList.add('textured')
     schedule()
   }
@@ -75,6 +78,7 @@
       atlas.classList.remove('manual')
       status.textContent=text('自转视角 · 光照随时间变化','Rotating · Sunlight follows the time')
     }
+    reward?.stop()
     playing = !playing
     lastFrame = 0
     updateControl()
@@ -87,7 +91,11 @@
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
     if (visible) draw(performance.now())
-    else schedule()
+    else {
+      endDrag()
+      reward?.cancel()
+      schedule()
+    }
   }).observe(atlas)
   document.addEventListener('visibilitychange', () => {
     if (visible && !document.hidden) draw(performance.now())
@@ -97,6 +105,18 @@
   const handle = atlas.querySelector('.earth-drag')
   let drag = null
   let frame = 0
+  const reward = globalThis.oooOrbitReward?.attach(atlas, handle, (days, spinTurns) => {
+    phase = days
+    turns = spinTurns
+    requestDraw()
+  })
+  function requestDraw() {
+    clearTimeout(timer)
+    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(now => {
+      frame = 0
+      draw(now)
+    })
+  }
   const wrap = value => ((value + 180) % 360 + 360) % 360 - 180
   function manual(lat, lon) {
     if (!paint || pending) return
@@ -110,26 +130,38 @@
       updateControl()
     }
     viewpoint = [Math.min(89,Math.max(-89,lat)),wrap(lon)]
-    clearTimeout(timer)
-    if (!frame) frame = requestAnimationFrame(now => {
-      frame = 0
-      draw(now)
-    })
+    requestDraw()
   }
   handle.addEventListener('pointerdown', event => {
     if (!paint || !event.isPrimary || event.button !== 0 || pending) return
+    reward?.stop()
     handle.setPointerCapture(event.pointerId)
-    drag = { id:event.pointerId, x:event.clientX, y:event.clientY, at:[...viewpoint],
+    drag = { id:event.pointerId, x:event.clientX, y:event.clientY, at:[...viewpoint], lastX:0, lastY:0,
       degrees: 135 / handle.getBoundingClientRect().width }
   })
   handle.addEventListener('pointermove', event => {
-    if (!drag || event.pointerId !== drag.id) return
+    if (!drag || pending || event.pointerId !== drag.id) return
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y
     if (dx*dx+dy*dy < 9 && !drag.moving) return
     drag.moving = true
+    const travel = Math.hypot(dx-drag.lastX,dy-drag.lastY)
+    if (travel >= 1.5) {
+      reward?.move(travel * drag.degrees)
+      drag.lastX = dx
+      drag.lastY = dy
+    }
     manual(drag.at[0] + dy*drag.degrees, drag.at[1] - dx*drag.degrees)
   })
-  handle.addEventListener('lostpointercapture', () => { drag=null })
+  function endDrag(event) {
+    if (event?.pointerId != null && event.pointerId !== drag?.id) return
+    drag = null
+    reward?.stop()
+  }
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    handle.addEventListener(type, endDrag)
+  }
+  window.addEventListener('blur', endDrag)
+  document.addEventListener('visibilitychange', () => { if (document.hidden) endDrag() })
   handle.addEventListener('keydown', event => {
     if (!viewpoint || pending) return
     if (event.key === 'Home') {
@@ -140,10 +172,13 @@
     const move = {ArrowUp:[10,0], ArrowDown:[-10,0], ArrowLeft:[0,-12], ArrowRight:[0,12]}[event.key]
     if (!move) return
     event.preventDefault()
+    reward?.move(Math.abs(move[0] || move[1]))
     manual(viewpoint[0]+move[0],viewpoint[1]+move[1])
   })
 
   function reset(){
+    endDrag()
+    reward?.cancel()
     atlas.classList.remove('manual')
     located=false
     atlas.classList.remove('located')
@@ -154,6 +189,8 @@
   function find(){
     if(pending) return
     if(located){reset();return}
+    endDrag()
+    reward?.cancel()
     pending=true
     locate.disabled=true
     status.textContent=text('正在获取大致位置…','Finding your region…')

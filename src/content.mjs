@@ -99,7 +99,7 @@ export const locales = {
         ],
         [
           "官网所需信息",
-          "官网只保存外观偏好，下载由站点或 GitHub 提供。"
+          "官网在本机保存外观偏好和成就标记，下载由站点或 GitHub 提供。"
         ]
       ],
       "policy": "阅读隐私政策",
@@ -126,7 +126,7 @@ export const locales = {
       "sections": [
         [
           "官网",
-          "本站用于发布软件下载、文档和界面演示。主题偏好保存在当前浏览器中。首页根据浏览器时区选择初始地球视角。允许定位后，网站只在当前页面使用约 0.1 度精度的位置来调整视角，不上传或保存坐标。浏览器或系统的定位服务可能访问网络。本站不提供微信登录、凭证收集、聊天上传或自建访问统计。"
+          "本站用于发布软件下载、文档和界面演示。主题偏好和成就解锁标记保存在当前浏览器中，可通过清除本站数据重置。网站不保存地球拖动轨迹。首页根据浏览器时区选择初始地球视角。允许定位后，网站只在当前页面使用约 0.1 度精度的位置来调整视角，不上传或保存坐标。浏览器或系统的定位服务可能访问网络。本站不提供微信登录、凭证收集、聊天上传或自建访问统计。"
         ],
         [
           "网站托管与外链",
@@ -287,7 +287,7 @@ export const locales = {
         ],
         [
           "Website data",
-          "The site saves your appearance preference. Files are served by the website or GitHub."
+          "The site stores your appearance preference and achievement flag locally. Files are served by the website or GitHub."
         ]
       ],
       "policy": "Privacy policy",
@@ -314,7 +314,7 @@ export const locales = {
       "sections": [
         [
           "Website",
-          "This site distributes the app, documentation, and demos. It stores your appearance selection in your browser. The globe starts from a time-zone estimate. With permission, it uses coordinates rounded to 0.1 degrees in this page only. The site does not save or transmit them. Your device or browser may use a network location service. The website has no WeChat login, credential collection, chat upload, or site-run analytics."
+          "This site distributes the app, documentation, and demos. Your browser stores your appearance preference and achievement flag until you clear site data. The site does not store drag paths. The globe starts from a time-zone estimate. With permission, it uses coordinates rounded to 0.1 degrees in this page only. The site does not save or transmit them. Your device or browser may use a network location service. The website has no WeChat login, credential collection, chat upload, or site-run analytics."
         ],
         [
           "Hosting and links",

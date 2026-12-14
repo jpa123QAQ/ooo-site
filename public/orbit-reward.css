@@ -1,0 +1,138 @@
+/* A clock face etched into the globe only while a manual turn is in progress. */
+.time-dial {
+  --elapsed: 0;
+  --clock-turn: 0deg;
+  opacity: 0;
+  color: #ffe0a1;
+  transition: opacity .4s;
+}
+.time-charging .time-dial, .time-revealed .time-dial { opacity: 1 }
+.time-aura { opacity: calc(.12 + var(--elapsed)*.74) }
+.time-hours {
+  font: 16px Georgia, 'Times New Roman', serif;
+  letter-spacing: .12em;
+  text-anchor: middle;
+  dominant-baseline: central;
+  text-shadow: 0 1px 5px #1a1003;
+}
+.time-readout { font: 500 15px Inter, sans-serif; font-variant-numeric: tabular-nums; letter-spacing:.105em }
+.time-arc { stroke-dashoffset: calc(1 - var(--elapsed)) }
+.time-trails { opacity: calc(var(--elapsed)*.67); transform: rotate(calc(var(--clock-turn)*1.4)) }
+.time-star { transform: rotate(calc(var(--elapsed)*360deg)); filter: drop-shadow(0 0 4px #ffd281) }
+.time-hands { transform: rotate(calc(var(--clock-turn)*.75)); opacity: calc(.44 + var(--elapsed)*.4) }
+.time-minute { transform: rotate(calc(var(--clock-turn)*2.75)) }
+.time-wave { opacity: 0 }
+.time-dial :is(.time-star,.time-trails,.time-wave,.time-minute,.time-hands) { transform-box: view-box; transform-origin: 0 0 }
+.time-revealed .time-wave { animation: time-ripple 1.8s cubic-bezier(.11,.6,.24,1) both }
+.time-revealed .time-dial { animation: time-coda 4.2s both }
+.time-revealed .time-star { animation: time-orbit 4.2s cubic-bezier(.45,.05,.25,1) both }
+.time-revealed .time-aura { animation: time-flare 3.7s ease-in-out both }
+.atlas:is(.time-charging, .time-revealed) :is(.pin,.tracks) { opacity:.09 }
+.atlas:is(.time-charging, .time-revealed) .atlas-mark:not(:hover,:focus-visible) { opacity:.06 }
+.atlas-mark { transition: opacity .32s }
+.time-vault { inset:0; width:100%; height:100%; pointer-events:none }
+@keyframes time-ripple { 0% { opacity:.75; stroke-width:2 } 100% { transform:scale(2.1); opacity:0; stroke-width:.2 } }
+@keyframes time-coda { 0%,83% {opacity:1} 100% {opacity:0} }
+@keyframes time-orbit { from {transform:rotate(0)} to {transform:rotate(1440deg)} }
+@keyframes time-flare { 0%,62% {opacity:.84} 75% {opacity:1} 100% {opacity:0} }
+
+/* The replay control never occupies space before the secret is found. */
+.time-medal, .time-dismiss {
+  display:grid; place-items:center; background:none; padding:0; border:0; cursor:pointer;
+  color:#ffdfac; border-radius:50%; width:44px; height:44px;
+}
+.time-medal {
+  position:absolute; right:9%; top:8%; isolation:isolate;
+  animation: medal-arrive .72s var(--ease) both;
+}
+.time-medal::before {
+  content:""; position:absolute; inset:3px; border-radius:inherit; z-index:-1;
+  background:radial-gradient(ellipse at 35% 15%, #ae8b5d55, transparent 60%),#101322d9;
+  box-shadow:0 2px 14px #07091477,0 0 15px #edbe7226;
+}
+.time-medal svg { width:39px; height:39px; transition:transform .38s var(--ease) }
+.time-medal:hover svg { transform:rotate(24deg); color:#fff6db }
+.time-medal:focus-visible,.time-dismiss:focus-visible { outline:2px solid #ffe9ba; outline-offset:2px }
+@keyframes medal-arrive { from { opacity:0; transform:scale(.6) rotate(-30deg) } }
+
+/* A night-blue enamel plaque, inset rule, metallic wings and a sweep of light. */
+.time-notice {
+  position:fixed; z-index:8; bottom:max(29px,env(safe-area-inset-bottom)); left:50%; translate:-50% 0;
+  width:min(384px,calc(100vw - 30px)); min-height:106px;
+  display:flex; align-items:center; gap:14px; padding:18px 34px 18px 17px;
+  color-scheme:dark; color:#fff3d5; isolation:isolate; overflow:hidden;
+  border:1px solid transparent; border-radius:24px;
+  background:linear-gradient(115deg,#1a2235 0%,#131d34 47%,#090f20 100%) padding-box,
+    linear-gradient(120deg,#fff3cb,#a48352 18%,#fff2bd 36%,#98775077 63%,#f5d397 98%) border-box;
+  box-shadow:0 14px 54px #0008,0 2px 9px #070e1e8a,0 0 38px #c1954c17,inset 0 1px 0 #ffffff26;
+  animation: time-arrive .85s var(--ease) both;
+}
+.time-notice.above-earth { top:max(72px,env(safe-area-inset-top)); bottom:auto }
+.time-notice::before {
+  content:""; position:absolute; z-index:-1; inset:4px; border-radius:19px;
+  border:1px solid #e8c9902e; pointer-events:none;
+}
+.time-notice::after {
+  content:""; position:absolute; inset:-50%; pointer-events:none;
+  background:linear-gradient(107deg,transparent 43%, #fff4ba1e 49%, #fff6d84a 51%,transparent 57%);
+  transform:translateX(-70%); animation: time-sheen 1.36s .28s ease-out both;
+}
+.time-sky {
+  position:absolute; inset:0; overflow:hidden; z-index:-2; pointer-events:none;
+  background:
+    radial-gradient(circle at 9% 20%,#ffeaab 0 .7px,transparent 1.2px),
+    radial-gradient(circle at 37% 71%,#fff3cf 0 .7px,transparent 1px),
+    radial-gradient(circle at 90% 85%,#ffdc97 0 1px,transparent 1.5px),
+    radial-gradient(circle at 80% 25%,#cee1ff 0 .6px,transparent 1.2px),
+    radial-gradient(ellipse 35% 108% at 20% 50%,#e9b36b36,transparent),
+    radial-gradient(ellipse at 93% 117%,#40549a70,transparent 52%);
+}
+.time-sky::before, .time-sky::after {
+  content:""; position:absolute; border-radius:50%; left:70%; top:17%; width:210px; height:210px;
+  border:1px solid #f7d79d40; box-shadow:0 0 0 6px #efd7ac09,0 0 0 7px #fff6d51c,0 0 0 24px #d3be9806;
+}
+.time-sky::after {
+  left:calc(70% + 14px); top:calc(17% + 14px); width:182px; height:182px; border:0; box-shadow:none;
+  background:repeating-conic-gradient(from 1deg,#ffda9159 0 .65deg,transparent .75deg 6deg);
+  mask-image:radial-gradient(closest-side,transparent 91%,#000 92%);
+  animation: time-wheel 3.7s cubic-bezier(.1,.46,.15,1) both;
+}
+.time-emblem { flex:0 0 32%; width:32%; height:auto; filter:drop-shadow(0 0 7px #ffc1735c); animation:time-wing 1s var(--ease) both }
+.time-inscription { display:grid; gap:2px; min-width:0; text-align:left }
+.time-inscription strong {
+  font:600 26px/1.35 'Songti SC',STSong,'Noto Serif CJK SC',SimSun,serif;
+  color:#fff5dc; letter-spacing:.18em; white-space:nowrap;
+  text-shadow:0 1px 3px #070716,0 0 18px #ffe48240;
+}
+.time-kicker { font:500 10px/1.5 Inter,sans-serif; color:#f5cf94; letter-spacing:.16em; display:flex; align-items:center; gap:7px }
+.time-kicker::before {content:''; width:5px; height:5px; background:#f8d6a2; transform:rotate(45deg)}
+.time-subtitle { font:500 9px/1.55 Inter,sans-serif; letter-spacing:.27em; text-transform:uppercase; color:#c7d3ee }
+html:lang(en) .time-inscription strong { font:500 23px/1.4 Georgia,serif; letter-spacing:0 }
+html:lang(en) .time-kicker { font-size:10px; letter-spacing:.015em }
+html:lang(en) .time-subtitle { font-size:11px; letter-spacing:.36em }
+.time-dismiss { position:absolute; right:3px; top:3px; color:#cfdaefce }
+.time-dismiss:hover { color:white; background:radial-gradient(closest-side,#ffffff17,transparent) }
+.time-dismiss:focus-visible { outline-offset:-7px }
+@keyframes time-arrive { from {opacity:0; transform:translateY(22px) scale(.91)} 62% {transform:translateY(-3px) scale(1.01)} to {opacity:1;transform:none} }
+@keyframes time-wing { from {transform:scale(.64);opacity:.2} }
+@keyframes time-sheen { to {transform:translateX(68%)} }
+@keyframes time-wheel { from {transform:rotate(-200deg)} to {transform:rotate(0)} }
+@media(max-width:540px) {
+  .time-medal {top:1%;right:6%}
+  .time-notice {bottom:max(14px,env(safe-area-inset-bottom)); min-height:96px;gap:10px;padding:16px 31px 16px 11px}
+  .time-inscription strong { font-size:23px }
+  .time-subtitle { letter-spacing:.19em }
+  .time-hours {font-size:19px}
+  html:lang(en) .time-inscription strong {font-size:clamp(18px,5.5vw,23px)}
+  html:lang(en) .time-kicker {font-size:9px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .time-dial,.time-medal,.time-medal svg,.time-notice,.time-notice::after,.time-notice *,.time-sky::after,.time-dial * {
+    animation:none!important; transition:none!important;
+  }
+  .time-notice::after,.time-dial .time-readout,.time-dial .time-wave,.time-dial .time-star,.time-dial .time-hands,.time-dial .time-trails {display:none}
+}
+@media(forced-colors:active) {
+  .time-notice {border:2px solid CanvasText}
+  .time-dismiss,.time-medal {border:1px solid ButtonText}
+}
