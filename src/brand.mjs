@@ -1,3 +1,4 @@
+import {filmTicket,filmDialog} from './film.mjs'
 import {celestialDial, achievementNotice} from './achievement.mjs'
 import {icon} from './icons.mjs'
 import {escapeHtml as e,link,photoButton,rings,time} from './markup.mjs'
@@ -96,8 +97,9 @@ export function hero({t,v,latest,lang,restricted,installer,root}) {
   <p class="hero-description">${zh?'浏览、搜索和导出微信聊天记录。<br>在 Windows 上，重温每一段对话。':e(v.purpose)}</p>
   <div class="hero-actions">${link('#download',v.inspect,'btn btn-primary','arrow-down','data-windows-cta')}${link('#features',v.explore,'text-link hero-explore','arrow-right')}</div>
   <p class="version-line"><span class="release-badge">${e(v.channels[latest.channel])}</span><span>${e(latest.version)}</span><span>Windows x64</span><span>${time(latest.date,t)}</span></p>
+  ${filmTicket(zh,root)}
   ${restricted||!installer?`<p>${e(restricted?v.privateShort:v.unavailable)}</p>`:''}</div>${atlas(zh,root)}</div></section>
-    ${achievementNotice(zh)}
+    ${achievementNotice(zh)}${filmDialog(zh,root)}
     <div class="flight" data-flight><a href="#product" aria-label="${zh?'查看软件界面':'View the app'}"><span>${zh?'向下探索':'Scroll to explore'}</span>${icon('caret')}</a></div>`
 }
 export function showcase(params) {

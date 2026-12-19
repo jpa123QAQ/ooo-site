@@ -4,7 +4,7 @@ import { stat } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import path from 'node:path'
 
-const types = { '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.xml': 'application/xml', '.zip': 'application/zip' }
+const types = { '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.xml': 'application/xml', '.zip': 'application/zip' }
 
 export function createPreviewServer(directory, mount = '/') {
   const root = path.resolve(directory)
@@ -29,14 +29,23 @@ export function createPreviewServer(directory, mount = '/') {
       file = path.join(root,'404.html')
       try { entry = await stat(file) } catch { response.writeHead(404).end('Build the website first.'); return }
     }
-    response.writeHead(code,{
+    const partial = code===200 && file.endsWith('.mp4') && /^bytes=(\d+)-(\d*)$/.exec(request.headers.range || '')
+    const start = partial ? Number(partial[1]) : 0
+    const end = partial && partial[2] ? Math.min(Number(partial[2]),entry.size-1) : entry.size-1
+    if (partial && (start > end || start >= entry.size)) {
+      response.writeHead(416,{'Content-Range':'bytes */'+entry.size}).end()
+      return
+    }
+    response.writeHead(partial ? 206 : code,{
+      ...(file.endsWith('.mp4') ? {'Accept-Ranges':'bytes'} : {}),
+      ...(partial ? {'Content-Range':'bytes '+start+'-'+end+'/'+entry.size} : {}),
       'Content-Type':types[path.extname(file)] ?? 'application/octet-stream',
-      'Content-Length':entry.size,
+      'Content-Length':partial ? end-start+1 : entry.size,
       'X-Content-Type-Options':'nosniff',
       'Cache-Control':'no-store'
     })
     if (request.method === 'HEAD') { response.end(); return }
-    const stream = createReadStream(file)
+    const stream = createReadStream(file,partial ? {start,end} : undefined)
     response.on('close',()=>stream.destroy())
     stream.on('error',()=>response.destroy())
     stream.pipe(response)
