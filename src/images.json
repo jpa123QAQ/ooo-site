@@ -136,8 +136,8 @@
     ]
   },
   "studio": {
-    "width": 1280,
-    "height": 840,
+    "width": 1400,
+    "height": 900,
     "variants": [
       {
         "asset": "assets/screens/studio-480.webp",

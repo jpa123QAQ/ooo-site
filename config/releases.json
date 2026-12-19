@@ -9,6 +9,80 @@
   "localArtifactDirectory": "..",
   "releases": [
     {
+      "version": "0.9.0-rc.32",
+      "styleUrl": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.32/oOo-Starletter.json",
+      "publishedAt": "2026-12-19T07:52:31Z",
+      "channel": "candidate",
+      "tag": "v0.9.0-rc.32",
+      "artifacts": {
+        "windows-x64": {
+          "name": "oOo-0.9.0-rc.32-Setup.exe",
+          "bytes": 405373440,
+          "sha256": "a920a86bf22969c93210b3030e3b5ec747e7388a9719a316f78ab02e6cff1f50",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.32/oOo-0.9.0-rc.32-Setup.exe",
+          "signatureStatus": "unsigned",
+          "requirements": {
+            "zh-CN": "Windows 10 或 11，x64",
+            "en": "Windows 10 or 11, x64"
+          }
+        },
+        "source": {
+          "name": "oOo-0.9.0-rc.32-source.zip",
+          "bytes": 66825234,
+          "sha256": "81796f23f0388fd28e9654670669804ea46663e7b639ff92b7953ba57c6d4ef8",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.32/oOo-0.9.0-rc.32-source.zip",
+          "localFile": false
+        },
+        "portable": {
+          "name": "oOo-0.9.0-rc.32-Portable.zip",
+          "bytes": 404524170,
+          "sha256": "b58e426f519ddaa3de35cfd38a3762fcf5af96ae18c5f48e94fa8f482e3b70b1",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.32/oOo-0.9.0-rc.32-Portable.zip",
+          "localFile": false
+        }
+      },
+      "advisories": [
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "cve": "CVE-2026-144291",
+          "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+          "package": "glob",
+          "installed": "7.2.3",
+          "patched": "14.0.6",
+          "severity": "moderate",
+          "status": "open",
+          "chain": [
+            "exceljs",
+            "unzipper",
+            "fstream",
+            "rimraf",
+            "glob"
+          ]
+        }
+      ],
+      "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.32",
+      "published": true,
+      "notes": {
+        "zh": {
+          "now": "设计室可直接在当前页面调整配色、背景、布局和文字。不同模块可独立设置。",
+          "better": "统一导航、卡片与弹窗圆角，提高深色导出选项的文字对比度。",
+          "fix": "连续发送文字时减少重复查找窗口。短暂断联后自动复查，不重发草稿。",
+          "known": "安装包未签名。微信兼容模式依赖 Windows 中文文字识别，仅限能核对的单行文字，最多 160 字。未实测本版投递，后台附件粘贴可能失败。",
+          "advisory": "Excel 旧解压依赖有一项中危通告。"
+        },
+        "en": {
+          "now": "Edit color, wallpaper, layout and text on the current page. Save per-module overrides.",
+          "better": "Rounded navigation, panels and dialogs, with clearer selected text in dark export controls.",
+          "fix": "Fewer duplicate window lookups for consecutive messages. Temporary interruptions trigger read-only checks without resending drafts.",
+          "known": "Unsigned installer. WeChat compatibility mode needs Windows Chinese text recognition and verifiable single-line text up to 160 characters. Live delivery is unverified. Background file pastes may fail.",
+          "advisory": "A moderate advisory remains in a legacy Excel extraction dependency."
+        }
+      }
+    },
+    {
       "version": "0.9.0-rc.30",
       "styleUrl": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.30/oOo-Starletter.json",
       "publishedAt": "2026-12-19T01:11:06Z",
