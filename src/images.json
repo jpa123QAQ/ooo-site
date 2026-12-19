@@ -134,5 +134,23 @@
         "width": 806
       }
     ]
+  },
+  "studio": {
+    "width": 1280,
+    "height": 840,
+    "variants": [
+      {
+        "asset": "assets/screens/studio-480.webp",
+        "width": 480
+      },
+      {
+        "asset": "assets/screens/studio-880.webp",
+        "width": 880
+      },
+      {
+        "asset": "assets/screens/studio-1280.webp",
+        "width": 1280
+      }
+    ]
   }
 }

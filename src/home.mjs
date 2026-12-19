@@ -70,6 +70,7 @@ export function download(params) {
       <div class="download-meta-links">
         ${assetLink(latest.artifacts.source,root,restricted ? v.openSource : t.actions.source)}
         ${assetLink(latest.artifacts.portable,root,v.portable)}
+        ${latest.styleUrl ? link(sameRoute('guide')+'#studio',params.lang==='zh'?'试用星河来信风格':'Try the Star Letter style') : ''}
         ${installer ? link(root+'downloads/SHA256SUMS.txt',t.actions.checksum,'text-link','arrow-down','download') : ''}
       </div>
       <details class="download-help" ${restricted ? 'data-restricted-help' : ''}><summary>${e(v.downloadHelp)}${icon('caret')}</summary><p>${e(resolveGuideText('{installHelp}',params))}</p>${link(sameRoute('guide')+'#download-help',v.installHelp)} ${link(config.feedbackUrl ?? sameRoute('guide')+'#feedback',v.report)}</details>

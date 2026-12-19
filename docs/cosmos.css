@@ -324,3 +324,18 @@ body{isolation:isolate}
   .horizon {transition:none}
   .sky-blackhole{--rise:clamp(196px,33svh,310px)}
 }
+
+/* Keep all eight screen choices reachable without horizontal scrolling. */
+@media (max-width: 1080px) {
+  .observatory .showcase-controls:not([hidden]) {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:5px;
+    border-radius:24px;width:100%;max-width:680px;padding:4px;
+  }
+  .observatory .showcase-controls button {min-height:44px;padding-inline:3px;line-height:1.25}
+}
+@media (max-width: 1080px) {
+  .observatory .showcase-controls:not([hidden]) {padding:0}
+  .showcase-controls button span:first-child {display:none}
+  .showcase-controls button .compact-view {display:inline!important}
+  .observatory .showcase-controls button {font-size:clamp(12px,3.3vw,14px);letter-spacing:-.02em}
+}

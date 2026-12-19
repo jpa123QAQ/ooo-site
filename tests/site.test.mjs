@@ -101,3 +101,18 @@ test('architecture recommendations only match positive x64 hints', async () => {
   assert.equal(platform.classify({platform:'Linux x86_64'}),'linux')
   assert.equal(await platform.detect({platform:'Win32',userAgentData:{platform:'Windows',async getHighEntropyValues(){throw Error('denied')}}}),'windows-unknown')
 })
+
+test('style studio preview, bilingual import guide and release-specific style file', () => {
+  const latest=fixture.releases[0]
+  for (const lang of ['zh','en']) {
+    const home=render(config(),lang,'home')
+    const guide=render(config(),lang,'guide')
+    assert.ok(home.includes('data-showcase-view="studio"') && home.includes('studio-1280.webp'))
+    assert.ok(home.includes('guide/index.html#studio'))
+    assert.ok(guide.includes('id="studio"') && guide.includes('href="'+latest.styleUrl+'"'))
+    assert.ok(guide.includes('data-image-open="studio"'))
+  }
+  const invalid=structuredClone(fixture)
+  invalid.releases[0].styleUrl='https://example.org/oOo-Starletter.json'
+  assert.throws(()=>validateConfig(invalid,true), /Style download/u)
+})

@@ -102,11 +102,14 @@ export function hero({t,v,latest,lang,restricted,installer,root}) {
 }
 export function showcase(params) {
   const {v,t,lang}=params
-  const views=['chat','library','report','clone','relationship','moments','splash']
+  const views=['chat','studio','library','report','clone','relationship','moments','splash']
+  const compact=lang==='zh'
+    ? ['聊天','设计室','首页','年报','AI 模拟','情感','朋友圈','启动']
+    : ['Chats','Studio','Home','Year','AI chat','Insights','Moments','Startup']
   const name=key=>v.screens[key]??t.preview.startup
   return `<section id="product" class="showcase" data-showcase aria-labelledby="showcase-title"><div class="shell">
   <header class="showcase-bar" id="feature-chat"><div><h2 id="showcase-title">${lang==='zh'?'回到那一刻。':'Return to the moment.'}</h2><p>${e(v.previewLabel)}</p></div>
-  <div id="screens" class="showcase-controls" role="group" aria-label="${e(t.preview.more)}" hidden>${views.map((key,i)=>`<button type="button" data-showcase-view="${key}" data-caption="${e(v.screenAlts[key])}" aria-controls="showcase-window" aria-pressed="${i===0}">${e(name(key))}</button>`).join('')}</div></header>
+  <div id="screens" class="showcase-controls" role="group" aria-label="${e(t.preview.more)}" hidden>${views.map((key,i)=>`<button type="button" data-showcase-view="${key}" data-caption="${e(v.screenAlts[key])}" aria-controls="showcase-window" aria-pressed="${i===0}" aria-label="${e(name(key))}" title="${e(name(key))}"><span>${e(name(key))}</span><span class="compact-view" style="display:none">${compact[i]}</span></button>`).join('')}</div></header>
   <figure class="showcase-window"><div class="screen-frame" id="showcase-window">${views.map((key,i)=>`<div data-showcase-panel="${key}"${i?' hidden':''}>${photoButton(key,params,'(max-width: 720px) 90vw, 1080px',{eager:i===0,label:name(key)})}</div>`).join('')}</div>
   <figcaption class="screen-caption" data-showcase-status aria-live="polite">${e(v.screenAlts.chat)}</figcaption></figure>
 </div></section>`

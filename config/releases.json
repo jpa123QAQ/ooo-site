@@ -9,6 +9,80 @@
   "localArtifactDirectory": "..",
   "releases": [
     {
+      "version": "0.9.0-rc.30",
+      "styleUrl": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.30/oOo-Starletter.json",
+      "publishedAt": "2026-12-19T01:11:06Z",
+      "channel": "candidate",
+      "tag": "v0.9.0-rc.30",
+      "artifacts": {
+        "windows-x64": {
+          "name": "oOo-0.9.0-rc.30-Setup.exe",
+          "bytes": 401804288,
+          "sha256": "f6f1c7b7640eb8b34296e28ff3fdcef8b99cce67ea0c4b0d1b5c839e60d69b70",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.30/oOo-0.9.0-rc.30-Setup.exe",
+          "signatureStatus": "unsigned",
+          "requirements": {
+            "zh-CN": "Windows 10 或 11，x64",
+            "en": "Windows 10 or 11, x64"
+          }
+        },
+        "source": {
+          "name": "oOo-0.9.0-rc.30-source.zip",
+          "bytes": 66595235,
+          "sha256": "cd08c183108d073e2b5f2cac1b3f2a57cf90295295547ec63783ee851f0e4bf8",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.30/oOo-0.9.0-rc.30-source.zip",
+          "localFile": false
+        },
+        "portable": {
+          "name": "oOo-0.9.0-rc.30-Portable.zip",
+          "bytes": 400955395,
+          "sha256": "5129e415de38fa027609b16e2640cc0397af3be3937511b4c3fbdf7a87305629",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.30/oOo-0.9.0-rc.30-Portable.zip",
+          "localFile": false
+        }
+      },
+      "advisories": [
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "cve": "CVE-2026-144291",
+          "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+          "package": "glob",
+          "installed": "7.2.3",
+          "patched": "14.0.6",
+          "severity": "moderate",
+          "status": "open",
+          "chain": [
+            "exceljs",
+            "unzipper",
+            "fstream",
+            "rimraf",
+            "glob"
+          ]
+        }
+      ],
+      "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.30",
+      "published": true,
+      "notes": {
+        "zh": {
+          "now": "风格设计室可实时预览聊天、任务选择和 AI 助手。深浅配色分别保存，可导入和导出方案。",
+          "better": "自定义方案以缩略卡显示在界面风格中。切回 oOo 时复查微信连接。",
+          "fix": "切换联系人时隔离草稿。附件提交结果不明时，停止重复提交并保留文字草稿。",
+          "known": "安装包未签名。微信兼容模式依赖 Windows 中文文字识别，限可核对的单行普通文字，最多 160 字。实测微信未接受图片和 TXT 后台粘贴，Ctrl 辅助方式尚未验证送达。",
+          "advisory": "Excel 旧解压依赖有一项中危通告。"
+        },
+        "en": {
+          "now": "Preview conversations, tasks and the AI assistant in Style Studio. Save separate light and dark palettes and import or export designs.",
+          "better": "Pick a custom design from the style gallery. Returning to oOo triggers a WeChat connection check.",
+          "fix": "Drafts stay separate across conversations. An uncertain attachment submission blocks repeated attempts and preserves the text draft.",
+          "known": "Unsigned installer. WeChat compatibility mode requires Windows Chinese text recognition and supports verifiable single-line text up to 160 characters. WeChat rejected background pastes of a test image and TXT file. Ctrl-assisted delivery remains unverified.",
+          "advisory": "A moderate advisory remains in a legacy Excel extraction dependency."
+        }
+      }
+    },
+    {
       "version": "0.9.0-rc.28",
       "publishedAt": "2026-12-14T11:19:23Z",
       "channel": "candidate",

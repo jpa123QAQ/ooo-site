@@ -50,7 +50,7 @@ function guideEntry(entry, params, subheading = false, neighbors = []) {
   const title = subheading ? 'h3' : 'h2'
   const artifact = latest.artifacts['windows-x64']
   const body = resolveGuideText(entry.body,params)
-  const captions = { installer:v.guideInstallCaption, chat:v.guideChatCaption, report:v.guideReportCaption }
+  const captions = { studio:v.screenAlts.studio, installer:v.guideInstallCaption, chat:v.guideChatCaption, report:v.guideReportCaption }
   const commands = artifact ? (entry.commands ?? []).map(template => {
     const command = template.replaceAll('{installer}', () => artifact.name)
     return `<div class="code-block"><div>${copyButton(command,v.copyCommand,'command')}</div><pre><code tabindex="0" data-copy-value>${e(command)}</code></pre></div>`
@@ -65,6 +65,7 @@ function guideEntry(entry, params, subheading = false, neighbors = []) {
     ${entry.list ? `<${entry.id==='start' ? 'ol' : 'ul'}>${entry.list.map(item => `<li>${e(resolveGuideText(item,params))}</li>`).join('')}</${entry.id==='start' ? 'ol' : 'ul'}>` : ''}
     ${commands}${entry.id==='checksum' ? link(home+'#download',params.t.nav.download) : ''}
     ${entry.image ? `<figure class="guide-figure">${photoButton(entry.image,params,'(max-width: 900px) 90vw, 680px',{label:captions[entry.image]})}<figcaption>${e(captions[entry.image])}</figcaption></figure>` : ''}
+    ${entry.id==='studio' && latest.styleUrl ? link(latest.styleUrl, params.lang==='zh'?'下载「星河来信」风格 · JSON':'Download Star Letter · JSON','text-link','arrow-down') : ''}
     ${entry.links ? `<div class="article-jumps">${entry.links.map(([label,target]) => link(guideLink(target,params),label)).join('')}</div>` : ''}
     ${(entry.children ?? []).map(child => guideEntry(child,params,true)).join('')}
     ${adjacent.length ? `<nav class="guide-neighbors" aria-label="${e(v.guideAdjacent)}">${adjacent.join('')}</nav>` : ''}</section>`

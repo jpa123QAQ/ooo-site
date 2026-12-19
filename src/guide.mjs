@@ -6,7 +6,7 @@ const zh = {
   intro: '从核验安装包到整理与导出，从这里开始使用 oOo。',
   chaptersLabel: '指南章节', toc: '本页目录', back: '返回顶部', readMore: '查看指南',
   groups: [
-    { label:'开始使用', ids:['start','install','connect'] },
+    { label:'开始使用', ids:['start','install','connect','studio'] },
     { label:'整理档案', ids:['search','export','ai'] },
     { label:'帮助与关于', ids:['feedback','about'] }
   ],
@@ -19,6 +19,8 @@ const zh = {
         { id:'installer', title:'完成安装向导', body:'选择程序目录和快捷方式。路径过长时，向导会在写入前要求换一个目录。完成后从开始菜单或所选快捷方式打开 oOo。', image:'installer' }
       ] },
     { id:'connect', title:'连接本地档案', body:'先准备你有权使用的本地微信数据。首次打开时进入设置向导，或从「设置」的数据库部分调整现有连接。', list:['选择数据目录并确认账号。以向导实际识别结果为准。','若桌面端提示需要数据库配置或密钥，只在桌面应用内填写。官网不会收集这些信息。','连接成功后在「聊天」打开会话。原始档案与本地快照、缓存或导出副本分别保存。'] },
+    { id:'studio', title:'风格设计室', body:'打开设置，找到「自定义风格」，选择「打开设计室」。左侧用示例内容预览聊天、任务选择和 AI 助手。窄窗口下，调整选项会移到预览下方。', image:'studio',
+      list:['点「新建」或「复制」，给方案起个名字。用太阳和月亮切换预览，分别调整浅色和深色配色。','每次调整都会自动保存。回到「界面风格」点选方案即可应用，选择内置风格也会保留原方案。','试用「星河来信」时，下载下方的 JSON，在设计室点「导入」。可以导出单个或全部方案，默认不包含个人壁纸。'] },
     { id:'search', title:'搜索与回到时间轴', body:'在聊天页面输入关键词，选择当前会话或全局范围。点击一条搜索结果可以回到上下文。', list:['仅记得时间时，可在会话中按日期定位。','图片、视频和表情取决于可用的本地媒体或缓存。','可先在官网互动演示用虚构数据练习搜索、日期筛选和媒体预览。'], image:'chat', links:[['打开互动演示','home#preview']] },
     { id:'export', title:'导出与年度报告', body:'在导出中心选择会话、时间范围和位置。常用格式包括 Markdown、HTML、JSON、TXT 和 Excel。', list:['导出前检查是否需要包含媒体。导出的副本由你保管，分享前先检查个人信息。','在「年度报告」选择日期或年份，回看消息数量和交流活跃时段。统计以可读档案为准。'], image:'report' },
     { id:'ai', title:'AI 联机与授权', body:'情感分析展示对话节奏等统计。你主动请求 AI 回复建议时，软件可以将最多 16 条脱敏文字摘录与填写的重点发送给配置的模型。脱敏无法保证移除所有可识别信息。',
@@ -54,7 +56,7 @@ const en = {
   intro: 'Verify your installer, connect an archive, and find and export your conversations.',
   chaptersLabel: 'Guide chapters', toc: 'On this page', back: 'Back to top', readMore: 'Read the guide',
   groups: [
-    { label:'Getting started', ids:['start','install','connect'] },
+    { label:'Getting started', ids:['start','install','connect','studio'] },
     { label:'Work with archives', ids:['search','export','ai'] },
     { label:'Help and about', ids:['feedback','about'] }
   ],
@@ -67,6 +69,8 @@ const en = {
         { id:'installer', title:'Finish setup', body:'Choose a folder and your shortcut preferences. Setup will ask for a shorter path if needed. Open oOo from Start or from a shortcut after installation.', image:'installer' }
       ] },
     { id:'connect', title:'Connect a local archive', body:'Prepare the local WeChat data you have permission to use. Open the first-run wizard or the database section in Settings.', list:['Select the data directory and confirm the account indicated by the wizard.','If oOo asks for database settings or a key, enter it in the desktop app. The website does not collect it.','Open a conversation in Chat after connecting. The source archive, local snapshots, cache, and export files are stored separately.'] },
+    { id:'studio', title:'Style Studio', body:'Open Custom style in Settings and choose Open studio. Switch between sample conversations, tasks and the AI assistant. On narrow screens the controls move below the preview.', image:'studio',
+      list:['Create or duplicate a style and give it a name. Use the sun and moon to adjust the light and dark palettes separately.','Edits save automatically. Select a thumbnail under Interface styles to apply it. Choosing a built-in style keeps your designs.','Download the Star Letter JSON below, then choose Import in the studio. Export one or all styles. Personal wallpapers are excluded by default.'] },
     { id:'search', title:'Search and revisit a date', body:'Enter a keyword in Chat and choose the active conversation or the global search range. Select a result to return to its context.', list:['To browse by time, use the date controls in a conversation.','Images, videos, and stickers depend on available media and cache.','The website demo lets you try search, dates, and media with fictional records.'], image:'chat', links:[['Open the interactive demo','home#preview']] },
     { id:'export', title:'Export and year in review', body:'Choose the conversations, date range, and destination in Export. Formats include Markdown, HTML, JSON, TXT, and Excel.', list:['Choose whether to include media. Review exports before sharing and keep local copies safe.','In Year in Review, choose the reporting period to see counts and active hours based on readable records.'], image:'report' },
     { id:'ai', title:'AI, network use, and consent', body:'Relationship Insights presents interaction patterns. If you request AI suggestions, the app can send up to 16 redacted text excerpts and your focus to the model you configured. Redaction cannot remove every identifying detail.',

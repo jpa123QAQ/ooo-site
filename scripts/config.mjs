@@ -31,6 +31,10 @@ export function validateConfig(config, remote = false) {
           !Number.isFinite(Date.parse(release.publishedAt)) || new Date(release.publishedAt).toISOString().replace('.000Z','Z') !== release.publishedAt)) throw new Error(`Invalid release timestamp: ${release.version}`)
     release.date = release.publishedAt ? dates.format(new Date(release.publishedAt)) : null
     release.pageUrl = checkUrl(release.pageUrl, 'pageUrl')
+    if (release.styleUrl) {
+      const allowed = checkUrl(config.github?.url, 'github.url') + '/releases/download/' + encodeURIComponent(release.tag) + '/oOo-Starletter.json'
+      if (checkUrl(release.styleUrl, 'styleUrl') !== allowed) throw new Error('Style download must belong to this release')
+    }
     if (!release.artifacts || !Object.keys(release.artifacts).every(name=>knownPlatforms.has(name))) throw new Error(`Invalid artifact identifiers for ${release.version}`)
     for (const artifact of Object.values(release.artifacts)) {
       if (!filePattern.test(artifact.name) || !Number.isSafeInteger(artifact.bytes) || artifact.bytes <= 0 || !hashPattern.test(artifact.sha256)) throw new Error(`Invalid filename, size, or SHA-256 in ${release.version}`)
