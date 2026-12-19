@@ -4,14 +4,23 @@
   if (!trigger || !dialog?.showModal) return
   const player = dialog.querySelector('video')
   const error = dialog.querySelector('[role=status]')
+  let alternate = ''
+  let resume = false
+  function load(src) {
+    player.src = src
+    if (resume) player.play().catch(() => {
+      // Playback may require a new gesture. Keep native controls available.
+    })
+  }
   function open(autoplay) {
     if (dialog.open) return
     error.hidden = true
     dialog.showModal()
-    player.src = trigger.href
-    if (autoplay) player.play().catch(() => {
-      if (player.error && dialog.open) error.hidden = false
-    })
+    const small = trigger.dataset.smallFilm
+    const compact = small && (matchMedia('(max-width: 600px)').matches || navigator.connection?.saveData)
+    alternate = (compact ? trigger.href : small) || ''
+    resume = autoplay
+    load(compact ? small : trigger.href)
   }
   trigger.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return
@@ -21,9 +30,18 @@
   dialog.querySelector('[data-echo-close]').addEventListener('click', () => dialog.close())
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close() })
   player.addEventListener('error', () => {
-    if (dialog.open && player.hasAttribute('src')) error.hidden = false
+    if (!dialog.open || !player.hasAttribute('src') || !player.error) return
+    if (alternate && player.currentTime < .1) {
+      const next = alternate
+      alternate = ''
+      load(next)
+    } else {
+      error.hidden = false
+    }
   })
   dialog.addEventListener('close', () => {
+    alternate = ''
+    resume = false
     player.pause()
     player.removeAttribute('src')
     player.load()
