@@ -1,6 +1,27 @@
-# 星星也在 · The Stars Remain
+# 山顶见 · See You at the Summit
 
-[两分钟完整版](https://jpa123qaq.github.io/ooo-site/#film) · [直接播放 MP4](https://jpa123qaq.github.io/ooo-site/assets/echo-long.mp4) · [English subtitles](https://jpa123qaq.github.io/ooo-site/assets/echo-long-en.vtt)
+[官网放映厅](https://jpa123qaq.github.io/ooo-site/#film) · [1080p](https://jpa123qaq.github.io/ooo-site/assets/summit-long.mp4) · [手机版](https://jpa123qaq.github.io/ooo-site/assets/summit-small.mp4) · [English subtitles](https://jpa123qaq.github.io/ooo-site/assets/summit-en.vtt)
+
+分手一年后，他才洗出她留在相机里的那卷胶卷。最后一张照片让他重新打开七年的对话，找到了五月八日的那个约定。
+
+03:00，24 fps，H.264 / AAC 立体声。车站、相机、日出和海报使用 AI 生成画面。列车、雨滴、胶卷过片和山脊上的人物剪影由程序绘制动画。浅色版 oOo 画面取自测试环境，对话和模型返回均为虚构示例。AI 模拟无法代替本人表达意愿。
+
+原创器乐配乐《末班车》及音效由程序合成。自然影像取自下列作品，经剪辑、裁切、变速、调色与动画合成，未使用原声。各机构及摄影者未参与产品推广。
+
+- [Listening out](https://www.eso.org/public/videos/uhd-cm-alma-pan1/) · ESO/C. Malin ([christophmalin.com](https://christophmalin.com/)) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- [草地上的蜂](https://www.nps.gov/media/video/view.htm?id=8D20F086-2C90-4BD6-B9A9-390FCCF490FB) · NPS。
+- [On the mountaintop](https://www.eso.org/public/videos/uhd-cm-vlt2014-2/) · ESO/C. Malin ([christophmalin.com](https://christophmalin.com/)) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [ESO 使用说明](https://www.eso.org/public/copyright/)。
+- [ISS Timelapse · Aurora Australis](https://svs.gsfc.nasa.gov/30179/) · NASA / Johnson Space Center。
+- [Grand Canyon · Total Cloud Inversion](https://www.nps.gov/media/video/view.htm?id=8564EE61-9CF1-4B78-A32F-546EEA5230E8) · NPS / M. Quinn。
+- [Deer Creek](https://www.nps.gov/media/video/view.htm?id=6C9928EC-155D-451F-679039518A7714CD) · NPS / Blum, Wells, and Wang。
+- [河面反光](https://www.nps.gov/media/video/view.htm?id=E914CCBB-155D-451F-67145502215368AD) · NPS / Blum, Well, and Wang。
+- [On the mountaintop](https://www.eso.org/public/videos/uhd-cm-vlt2014-2/) — ESO/C. Malin (christophmalin.com)。截取、变速、调色、反射及合成。
+
+---
+
+# 前作 · 星星也在 · The Stars Remain
+
+[直接播放 MP4](https://jpa123qaq.github.io/ooo-site/assets/echo-long.mp4) · [English subtitles](https://jpa123qaq.github.io/ooo-site/assets/echo-long-en.vtt)
 
 ## 五月八日
 

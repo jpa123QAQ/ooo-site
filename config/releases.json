@@ -9,6 +9,80 @@
   "localArtifactDirectory": "..",
   "releases": [
     {
+      "version": "0.9.0-rc.34",
+      "styleUrl": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.34/oOo-Starletter.json",
+      "publishedAt": "2026-12-20T03:27:08Z",
+      "channel": "candidate",
+      "tag": "v0.9.0-rc.34",
+      "artifacts": {
+        "windows-x64": {
+          "name": "oOo-0.9.0-rc.34-Setup.exe",
+          "bytes": 406572032,
+          "sha256": "70595624325c27021ee89064c5f2a42a059093a1a90c9195d7d4d3f37a3367b3",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.34/oOo-0.9.0-rc.34-Setup.exe",
+          "signatureStatus": "unsigned",
+          "requirements": {
+            "zh-CN": "Windows 10 或 11，x64",
+            "en": "Windows 10 or 11, x64"
+          }
+        },
+        "source": {
+          "name": "oOo-0.9.0-rc.34-source.zip",
+          "bytes": 66846621,
+          "sha256": "ba5e4f24ae0334584cd988f60d3626a9324c169b969c43d8937c0b1e30e18728",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.34/oOo-0.9.0-rc.34-source.zip",
+          "localFile": false
+        },
+        "portable": {
+          "name": "oOo-0.9.0-rc.34-Portable.zip",
+          "bytes": 405722797,
+          "sha256": "deeaf7053784a04ab9660758f226d14ef2cdd8ef737fae91bb52a19571f5d390",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.34/oOo-0.9.0-rc.34-Portable.zip",
+          "localFile": false
+        }
+      },
+      "advisories": [
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "cve": "CVE-2026-144291",
+          "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+          "package": "glob",
+          "installed": "7.2.3",
+          "patched": "14.0.6",
+          "severity": "moderate",
+          "status": "open",
+          "chain": [
+            "exceljs",
+            "unzipper",
+            "fstream",
+            "rimraf",
+            "glob"
+          ]
+        }
+      ],
+      "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.34",
+      "published": true,
+      "notes": {
+        "zh": {
+          "now": "可为每个模块分别设置静态壁纸或 MP4、GIF 背景，支持单独恢复全局壁纸。",
+          "better": "输入草稿时只读预连，临时断联后分阶段复查，不自动重发。",
+          "fix": "修正当前模型与旧设置混用、完整接口路径重复和部分 AI 回复格式不兼容。",
+          "known": "安装包未签名。微信兼容模式依赖 Windows 中文文字识别，仅限能核对的单行文字，最多 160 字。未实测本版投递，后台附件粘贴可能失败。",
+          "advisory": "Excel 旧解压依赖有一项中危通告。"
+        },
+        "en": {
+          "now": "Assign each module an image, GIF or MP4 and restore its global wallpaper independently.",
+          "better": "Read-only connection checks while typing, with bounded recovery and no automatic resubmission.",
+          "fix": "Use the active AI profile consistently. Handle full endpoint paths and more advice and simulation formats.",
+          "known": "Unsigned installer. WeChat compatibility mode needs Windows Chinese text recognition and verifiable single-line text up to 160 characters. Live delivery is unverified. Background file pastes may fail.",
+          "advisory": "A moderate advisory remains in a legacy Excel extraction dependency."
+        }
+      }
+    },
+    {
       "version": "0.9.0-rc.33",
       "styleUrl": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.33/oOo-Starletter.json",
       "publishedAt": "2026-12-19T16:26:54Z",
