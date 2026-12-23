@@ -70,6 +70,7 @@ export function download(params) {
       <div class="download-meta-links">
         ${assetLink(latest.artifacts.source,root,restricted ? v.openSource : t.actions.source)}
         ${assetLink(latest.artifacts.portable,root,v.portable)}
+        ${link(root+'glass/index.html',params.lang==='zh'?'体验玻璃弹窗':'Preview glass notifications (中文)')}
         ${latest.styleUrl ? link(sameRoute('guide')+'#studio',params.lang==='zh'?'试用星河来信风格':'Try the Star Letter style') : ''}
         ${installer ? link(root+'downloads/SHA256SUMS.txt',t.actions.checksum,'text-link','arrow-down','download') : ''}
       </div>

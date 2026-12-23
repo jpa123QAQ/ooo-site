@@ -9,6 +9,153 @@
   "localArtifactDirectory": "..",
   "releases": [
     {
+      "version": "0.9.0-rc.39",
+      "styleUrl": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.39/oOo-Starletter.json",
+      "publishedAt": "2026-12-23T12:19:37Z",
+      "channel": "candidate",
+      "tag": "v0.9.0-rc.39",
+      "artifacts": {
+        "windows-x64": {
+          "name": "oOo-0.9.0-rc.39-Setup.exe",
+          "bytes": 398312960,
+          "sha256": "1d7e052b8115998307311143268ac618f3563971844339d3b9b912ceff5ebbd2",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.39/oOo-0.9.0-rc.39-Setup.exe",
+          "signatureStatus": "unsigned",
+          "requirements": {
+            "zh-CN": "Windows 10 或 11，x64",
+            "en": "Windows 10 or 11, x64"
+          }
+        },
+        "source": {
+          "name": "oOo-0.9.0-rc.39-source.zip",
+          "bytes": 68854907,
+          "sha256": "212ad07b888fb39b06737b2aa58cd5b0522d876f29be4d895e59823f6a538609",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.39/oOo-0.9.0-rc.39-source.zip",
+          "localFile": false
+        },
+        "portable": {
+          "name": "oOo-0.9.0-rc.39-Portable.zip",
+          "bytes": 397463680,
+          "sha256": "0a1f498e1db4ff35bcc3f575cbe70c2b688853c33945046fd19dbe7039aaf2cb",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.39/oOo-0.9.0-rc.39-Portable.zip",
+          "localFile": false
+        }
+      },
+      "advisories": [
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "cve": "CVE-2026-144291",
+          "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+          "package": "glob",
+          "installed": "7.2.3",
+          "patched": "14.0.6",
+          "severity": "moderate",
+          "status": "open",
+          "chain": [
+            "exceljs",
+            "unzipper",
+            "fstream",
+            "rimraf",
+            "glob"
+          ]
+        }
+      ],
+      "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.39",
+      "published": true,
+      "notes": {
+        "zh": {
+          "now": "液态玻璃与晶体采用独立光影，新增「流光」预览背景。",
+          "better": "复用折射图，优化通知显示和发送组件的响应。",
+          "fix": "提高复杂背景下消息与时间的对比度，收拢指针反光。",
+          "known": "安装包未签名。微信兼容模式依赖 Windows 中文文字识别，仅限能核对的单行文字，最多 160 字。未实测本版投递，后台附件粘贴可能失败。",
+          "advisory": "Excel 旧解压依赖有一项中危通告。"
+        },
+        "en": {
+          "now": "Distinct liquid glass and crystal optics, plus a new flowing preview background.",
+          "better": "Reuse refraction maps and improve notification and sender responsiveness.",
+          "fix": "Improve message and time contrast on busy backgrounds and keep highlights near the edges.",
+          "known": "Unsigned installer. WeChat compatibility mode needs Windows Chinese text recognition and verifiable single-line text up to 160 characters. Live delivery is unverified. Background file pastes may fail.",
+          "advisory": "A moderate advisory remains in a legacy Excel extraction dependency."
+        }
+      }
+    },
+    {
+      "version": "0.9.0-rc.38",
+      "publishedAt": "2026-12-21T11:50:46Z",
+      "channel": "candidate",
+      "tag": "v0.9.0-rc.38",
+      "artifacts": {
+        "windows-x64": {
+          "name": "oOo-0.9.0-rc.38-Setup.exe",
+          "bytes": 398305792,
+          "sha256": "cdb0cfb7f26ac3b796873e0b9b8f30c83fdc31a2fd2e7a1dec7ff88855a1093d",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.38/oOo-0.9.0-rc.38-Setup.exe",
+          "signatureStatus": "unsigned",
+          "requirements": {
+            "zh-CN": "Windows 10 或 11，x64",
+            "en": "Windows 10 or 11, x64"
+          }
+        },
+        "source": {
+          "name": "oOo-0.9.0-rc.38-source.zip",
+          "bytes": 68844744,
+          "sha256": "7a3d62b159fb4d0a2b99a69fb50c712ff5bcd4c5e0e9dae91ab960849922861d",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.38/oOo-0.9.0-rc.38-source.zip",
+          "localFile": false
+        },
+        "portable": {
+          "name": "oOo-0.9.0-rc.38-Portable.zip",
+          "bytes": 397456637,
+          "sha256": "83d81dc223efdd847e1590ea8a9f2e2646abe03506d52add36d5a801cbb409fe",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.38/oOo-0.9.0-rc.38-Portable.zip",
+          "localFile": false
+        }
+      },
+      "advisories": [
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "cve": "CVE-2026-144291",
+          "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+          "package": "glob",
+          "installed": "7.2.3",
+          "patched": "14.0.6",
+          "severity": "moderate",
+          "status": "open",
+          "chain": [
+            "exceljs",
+            "unzipper",
+            "fstream",
+            "rimraf",
+            "glob"
+          ]
+        }
+      ],
+      "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.38",
+      "published": true,
+      "notes": {
+        "zh": {
+          "now": "新增星空启动页，提供六种通知材质。",
+          "better": "启动进度跟随实际加载状态，支持减少动态效果。",
+          "fix": "调整首次使用协议的勾选区域与焦点样式。",
+          "known": "安装包未签名。微信兼容模式依赖 Windows 中文文字识别，仅限能核对的单行文字，最多 160 字。未实测本版投递，后台附件粘贴可能失败。",
+          "advisory": "Excel 旧解压依赖有一项中危通告。"
+        },
+        "en": {
+          "now": "A new starry launch screen and six notification finishes.",
+          "better": "Startup progress follows loading events and respects reduced motion.",
+          "fix": "Refined the first-run agreement checkbox and focus state.",
+          "known": "Unsigned installer. WeChat compatibility mode needs Windows Chinese text recognition and verifiable single-line text up to 160 characters. Live delivery is unverified. Background file pastes may fail.",
+          "advisory": "A moderate advisory remains in a legacy Excel extraction dependency."
+        }
+      }
+    },
+    {
       "version": "0.9.0-rc.34",
       "styleUrl": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.34/oOo-Starletter.json",
       "publishedAt": "2026-12-20T03:27:08Z",
