@@ -9,6 +9,80 @@
   "localArtifactDirectory": "..",
   "releases": [
     {
+      "version": "0.9.0-rc.42",
+      "styleUrl": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.42/oOo-Starletter.json",
+      "publishedAt": "2026-12-26T04:27:41Z",
+      "channel": "candidate",
+      "tag": "v0.9.0-rc.42",
+      "artifacts": {
+        "windows-x64": {
+          "name": "oOo-0.9.0-rc.42-Setup.exe",
+          "bytes": 399490048,
+          "sha256": "3b71fb433e442992ff0ce0a3a6ba3f0d29e1c20918c31e8d778b19346690ea61",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.42/oOo-0.9.0-rc.42-Setup.exe",
+          "signatureStatus": "unsigned",
+          "requirements": {
+            "zh-CN": "Windows 10 或 11，x64",
+            "en": "Windows 10 or 11, x64"
+          }
+        },
+        "source": {
+          "name": "oOo-0.9.0-rc.42-source.zip",
+          "bytes": 70052809,
+          "sha256": "97cb4ba393b3bbd3dadefe031d4ee7ff2461b94e763bbdc4aa412541864185fe",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.42/oOo-0.9.0-rc.42-source.zip",
+          "localFile": false
+        },
+        "portable": {
+          "name": "oOo-0.9.0-rc.42-Portable.zip",
+          "bytes": 398640758,
+          "sha256": "ae502c1c5fe4b657bd19a53d1ccd3bacc1bb624db4750f69792a8c4763a25b1a",
+          "access": "public",
+          "url": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.42/oOo-0.9.0-rc.42-Portable.zip",
+          "localFile": false
+        }
+      },
+      "advisories": [
+        {
+          "id": "GHSA-c6wh-w8c3-cv3g",
+          "cve": "CVE-2026-144291",
+          "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+          "package": "glob",
+          "installed": "7.2.3",
+          "patched": "14.0.6",
+          "severity": "moderate",
+          "status": "open",
+          "chain": [
+            "exceljs",
+            "unzipper",
+            "fstream",
+            "rimraf",
+            "glob"
+          ]
+        }
+      ],
+      "pageUrl": "https://github.com/jpa123QAQ/oOo/releases/tag/v0.9.0-rc.42",
+      "published": true,
+      "notes": {
+        "zh": {
+          "now": "常驻灵动岛加入计时、网易云音乐曲名和本地 LRC 跟词。",
+          "better": "输入时预先核对微信会话，发送前复查收件人、搜索框和草稿。",
+          "fix": "修复光标被当成草稿、短消息识别失败和相同消息回显误判。",
+          "known": "安装包未签名。微信兼容模式需 Windows 中文文字识别，限 160 字以内单行普通文字。含空格的备注可能需先打开会话。本版未实测真实投递，后台附件粘贴可能失败。",
+          "advisory": "Excel 旧解压依赖有一项中危通告。"
+        },
+        "en": {
+          "now": "A persistent island with timers, NetEase Cloud Music track titles and local LRC lyrics.",
+          "better": "Check the open WeChat conversation while typing and verify the recipient, search field and draft before sending.",
+          "fix": "Fix false draft warnings from blinking cursors, missed short messages and repeated bubble detection.",
+          "known": "Unsigned installer. Compatibility mode needs Windows Chinese OCR and supports up to 160 ordinary single-line characters. Names with spaces may require opening the chat first. Live delivery is unverified. Background attachment pastes may fail.",
+          "advisory": "A moderate advisory remains in a legacy Excel extraction dependency."
+        }
+      }
+    },
+    {
       "version": "0.9.0-rc.39",
       "styleUrl": "https://github.com/jpa123QAQ/oOo/releases/download/v0.9.0-rc.39/oOo-Starletter.json",
       "publishedAt": "2026-12-23T12:19:37Z",
